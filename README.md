@@ -61,7 +61,7 @@ Publications에 새 행을 만들고 다음 항목을 입력합니다.
 - 정수 순번으로 전환한 테이블은 전체 논문을 `Order` 내림차순으로 표시합니다. 연도 필터에서도 같은 순서를 유지합니다. 새 논문은 DB 전체 최댓값에 1을 더하거나, 빈칸으로 두어 다음 자동 빌드에서 번호를 받습니다.
 - 썸네일은 `Thumbnail File`에 한 장을 직접 올리는 방법이 가장 간단합니다. 기존 Figures 이미지와의 연결이나 `Thumbnail` / `Thumbnail URL`도 읽지만 외부 URL의 접근 권한·만료에 영향을 받습니다.
 - `MLV Members`를 연결해야 멤버별 논문 조회에 포함됩니다. 저자 이름에 버튼이 붙으려면 `Authors`의 이름도 People의 영문 이름과 맞아야 합니다.
-- Research 페이지의 **Representative papers**에는 Topics DB의 `Related Publications` 관계로 추가합니다. Publications의 `Research Topics`만 설정하는 것은 주제 필터 연결입니다.
+- Publications의 `Research Topics`를 연결하면 다음 빌드부터 Research 페이지의 **Related papers**와 논문 수, Publications의 주제 필터에 함께 반영됩니다. Research 목록은 Publications와 같은 순서로 최대 10편을 표시하며, 남은 논문 수는 목록 아래의 **+N more**로 안내합니다. **+N more** 또는 **Open in Publications**를 누르면 해당 topic의 전체 목록을 확인할 수 있습니다. Topic에 표시하는 논문 수는 전체 개수입니다. Topics DB의 `Related Publications`는 사용하지 않습니다.
 - `Presentation`에 Gold Star, Spotlight, Oral, Highlight가 있으면 해당 배지가 표시됩니다. 별도의 `Highlight` 체크박스는 현재 화면에서 사용하지 않습니다.
 
 ## 글자 색으로 강조하기
@@ -113,7 +113,7 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 |---|---|
 | People | `Name`, `Korean Name`, `Group`, `Status`, `Position`, `Email`, `Tel`, `Google Scholar`, `Homepage`, `CV`, `Research Interests`, `Photo File`. 졸업생은 `Graduated`, `After Graduation`도 사용 |
 | News | `News title`, `Date`, 서식이 필요한 소식은 선택적으로 `Display text`, 추가 링크는 `Link 1`–`Link 3`, `Link Label 1`–`Link Label 3`. 전환된 테이블은 날짜와 관계없이 `Order`가 큰 소식부터 표시 |
-| Topics | `Topic`, `Description`, `Related Publications` |
+| Topics | `Topic`, `Description`. 주제별 논문 목록은 Publications의 `Research Topics`에서 자동 생성 |
 | Figures | `Caption`, `Image File`, `Topic`, 선택적으로 `Publication`. Topic·Publication 관계는 각각 첫 번째 항목만 사용 |
 | Teaching | `Semester`, `Year`, `Term`, `Course`, `Code`, `Note`, `Institution`. 연도 내림차순, 같은 해는 Fall 먼저, 다음 Course 이름순 |
 | Photos | `Caption`, `Image File` |

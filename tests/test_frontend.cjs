@@ -115,6 +115,76 @@ test('alumni tables show recent graduation months first and keep People Order fo
   }
 });
 
+test('Research lists use publication topics and order instead of stale curated selections', () => {
+  const {context} = setup();
+  vm.runInContext(`
+    D.topics = D.topics.slice(0, 2).map(t=>({...t, figures:[], related:[{title:'Stale curated paper'}]}));
+    const base = D.pubs[0];
+    D.pubs = [
+      {...base, id:901, title:'Order-first paper', year:2025, topics:[1], presentation:''},
+      {...base, id:902, title:'Newer & <safe> paper', year:2026, topics:[1],
+       venue_short:'ICML', url:'https://example.org/?a=1&b=2', presentation:'Oral'},
+      {...base, id:903, title:'Other topic paper', topics:[2]},
+    ];
+  `, context);
+  const html = vm.runInContext('researchPage()', context);
+  const first = html.match(/<section class="topic" id="topic1">([\s\S]*?)<\/section>/)[1];
+  assert.match(first, /Topic 01 · 2 papers/);
+  assert.match(first, /Related papers/);
+  assert.match(first, /Newer &amp; &lt;safe&gt; paper/);
+  assert.match(first, /https:\/\/example.org\/\?a=1&amp;b=2/);
+  assert.match(first, /ICML '26/);
+  assert.match(first, /<span class="muted">Oral<\/span>/);
+  assert.ok(first.indexOf('Order-first paper') < first.indexOf('Newer &amp;'));
+  assert.doesNotMatch(first, /Other topic paper|Stale curated paper/);
+  assert.match(first, /href="#\/publications\?topic=1"/);
+});
+
+test('Research counts and lists refresh when a paper is added or moved between topics', () => {
+  const {context} = setup();
+  vm.runInContext(`
+    D.topics = D.topics.slice(0, 2).map(t=>({...t, figures:[], related:[]}));
+    const base = D.pubs[0];
+    D.pubs = [{...base, title:'Existing paper', topics:[1]}];
+    D.pubs.unshift({...base, id:902, title:'New linked paper', url:'https://example.org/new', topics:[1, 2]});
+  `, context);
+  const before = vm.runInContext('researchPage()', context);
+  assert.match(before, /Topic 01 · 2 papers/);
+  assert.match(before, /Topic 02 · 1 papers/);
+  assert.equal((before.match(/>New linked paper<\/a>/g) || []).length, 2);
+  vm.runInContext('D.pubs[0].topics = [2]', context);
+  const after = vm.runInContext('researchPage()', context);
+  const first = after.match(/<section class="topic" id="topic1">([\s\S]*?)<\/section>/)[1];
+  assert.match(first, /Topic 01 · 1 papers/);
+  assert.doesNotMatch(first, /New linked paper/);
+  assert.equal((after.match(/>New linked paper<\/a>/g) || []).length, 1);
+});
+
+test('Research shows ten papers and links the remaining count to the full topic list', () => {
+  for (const count of [0, 10, 11, 15]) {
+    const app = routeSetup();
+    app.context.paperCount = count;
+    vm.runInContext(`
+      D.topics = [{...D.topics[0], figures:[]}];
+      const base = D.pubs[0];
+      D.pubs = Array.from({length:paperCount}, (_,i)=>({...base, id:900+i,
+        title:'Linked paper '+i, topics:[1]}));
+      D.pubs.push({...base, id:999, title:'Other topic paper', topics:[2]});
+    `, app.context);
+    app.navigate('#/research');
+    const research = app.nodes.main.innerHTML;
+    assert.equal((research.match(/<li>/g)||[]).length, Math.min(count,10));
+    assert.ok(research.includes('Topic 01 · '+count+' papers'));
+    if (count > 10) {
+      assert.match(research, new RegExp('<a class="more" href="#/publications\\?topic=1"[^>]*>\\+'+(count-10)+' more</a>'));
+      assert.doesNotMatch(research, /Linked paper 10/);
+    } else assert.doesNotMatch(research, /class="more"/);
+    app.navigate('#/publications?topic=1');
+    assert.equal((app.nodes.plist.innerHTML.match(/<article class="pub"/g)||[]).length, count);
+    assert.doesNotMatch(app.nodes.plist.innerHTML, /Other topic paper/);
+  }
+});
+
 test('People cards include every interest and disclose extras with an accessible +N button', () => {
   const {context} = setup();
   const person = snapshot.people.find(p => p.name === 'Dohwan Ko');

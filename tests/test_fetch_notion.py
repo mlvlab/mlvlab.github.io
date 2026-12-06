@@ -134,6 +134,56 @@ class ImageFallbackTests(unittest.TestCase):
         return json.loads((self.root / 'build' / 'site_data.json').read_text()), \
             json.loads((self.root / 'build' / 'assets.json').read_text())
 
+    def test_research_lists_use_publication_topics_without_curated_relations(self):
+        module = self.load()
+        hidden = self.row('hidden-paper', Title='Hidden paper', Year=2027,
+                          **{'Research Topics': ['topic-a']})
+        hidden['properties']['Show on Site'] = {'type': 'checkbox', 'checkbox': False}
+        data, _ = self.run_main(module, {
+            'topics': [self.row('topic-a', Topic='First topic', Order=1,
+                                **{'Related Publications': ['legacy-paper']}),
+                       self.row('topic-b', Topic='Second topic', Order=2)],
+            'publications': [self.row('new-paper', Title='New paper', Year=2026,
+                                      **{'Research Topics': ['topic-a', 'topic-b', 'topic-a', 'missing-topic'],
+                                         'Venue (short)': 'ICML', 'Paper Link': 'https://example.org/paper',
+                                         'Presentation': 'Oral'}),
+                             self.row('legacy-paper', Title='Legacy selection', Year=2025), hidden],
+        })
+        paper, legacy = data['pubs']
+        self.assertEqual(paper['topics'], [1, 2])
+        self.assertEqual(legacy['topics'], [])
+        expected = [{'venue': "ICML '26", 'title': 'New paper', 'url': 'https://example.org/paper',
+                     'note': 'Oral', 'pub': paper['id']}]
+        self.assertEqual(data['topics'][0]['related'], expected)
+        self.assertEqual(data['topics'][1]['related'], expected)
+
+    def test_research_lists_update_when_a_publication_changes_topics(self):
+        module = self.load()
+        paper = self.row('paper', Title='Moving paper', Year=2026,
+                         **{'Research Topics': ['topic-a']})
+        tables = {'topics': [self.row('topic-a', Topic='First topic', Order=1,
+                                     **{'Related Publications': ['paper']}),
+                             self.row('topic-b', Topic='Second topic', Order=2)],
+                  'publications': [paper]}
+        before, _ = self.run_main(module, tables)
+        self.assertEqual([len(t['related']) for t in before['topics']], [1, 0])
+        paper['properties']['Research Topics']['relation'] = [{'id': 'topic-b'}]
+        after, _ = self.run_main(module, tables)
+        self.assertEqual([len(t['related']) for t in after['topics']], [0, 1])
+        self.assertEqual(after['pubs'][0]['topics'], [2])
+
+    def test_research_lists_keep_publication_order_after_integer_order_migration(self):
+        module = self.load()
+        data, _ = self.run_main(module, {
+            'topics': [self.row('topic', Topic='Topic')],
+            'publications': [self.row('newer-year', Title='Newer year', Year=2026, Order=1,
+                                      **{'Research Topics': ['topic']}),
+                             self.row('higher-order', Title='Higher order', Year=2025, Order=2,
+                                      **{'Research Topics': ['topic']})],
+        }, migrated=(module.CFG['data_sources']['publications'],))
+        self.assertEqual([p['title'] for p in data['pubs']], ['Higher order', 'Newer year'])
+        self.assertEqual([p['title'] for p in data['topics'][0]['related']], ['Higher order', 'Newer year'])
+
     def test_integer_orders_include_hidden_rows_and_resume_after_partial_write(self):
         module = self.load()
         existing = self.row('hidden', Order=17)

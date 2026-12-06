@@ -364,6 +364,7 @@ table.list td a{color:var(--navy);font-weight:700}
 @media (max-width:560px){.related li{grid-template-columns:1fr;gap:2px}}
 .related li a{color:var(--ink)}
 .related li a:hover{color:var(--navy)}
+.related .more{display:inline-block;margin-top:12px;font-weight:600}
 
 /* ---------- teaching ---------- */
 .teach-year{margin-top:26px}
@@ -1069,13 +1070,15 @@ function pubsAfter(){
 function researchPage(){
   return banner('hero','Research','Seven directions, one goal: machines that see, reason and discover') + `<div class="wrap">
     <div class="topicbar" style="margin-top:22px">${D.topics.map(t=>`<a href="#/research?t=topic${t.id}" style="text-decoration:none"><span class="chip t${t.id}">${esc(shortTopic(t))}</span></a>`).join('')}</div>
-    ${D.topics.map(t=>`<section class="topic" id="topic${t.id}">
-      <div class="label">Topic ${String(t.id).padStart(2,'0')} · ${t.related.length} papers</div>
+    ${D.topics.map(t=>{
+      const papers = D.pubs.filter(p=>(p.topics||[]).includes(t.id));
+      return `<section class="topic" id="topic${t.id}">
+      <div class="label">Topic ${String(t.id).padStart(2,'0')} · ${papers.length} papers</div>
       <h2 style="margin-top:6px">${esc(t.name)}</h2>
       <p class="desc">${esc(t.desc)}</p>
       <div class="figs n${Math.min(t.figures.length,4)}">${t.figures.map((f,i)=>`<figure class="fig"><button data-lb="fig" data-t="${t.id}" data-i="${i}"><img src="${img(f.img)}" alt="" loading="lazy"></button><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>
-      <div class="related"><h4>Representative papers <a href="#/publications?topic=${t.id}" style="font-weight:400;font-size:13.5px;margin-left:8px">Open in Publications →</a></h4><ul class="plain">${t.related.map(x=>`<li><span class="v">${esc(x.venue.replace(/’/g,"'").replace(/(\S)'(\d\d)$/,"$1 '$2"))}</span><span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}${x.note?` <span class="muted">${esc(x.note)}</span>`:''}</span></li>`).join('')}</ul></div>
-    </section>`).join('')}
+      <div class="related"><h4>Related papers <a href="#/publications?topic=${t.id}" style="font-weight:400;font-size:13.5px;margin-left:8px">Open in Publications →</a></h4><ul class="plain">${papers.slice(0,10).map(p=>`<li><span class="v">${esc(p.venue_short)}${p.year?` '${esc(String(p.year).slice(-2))}`:''}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}${p.presentation?` <span class="muted">${esc(p.presentation)}</span>`:''}</span></li>`).join('')}</ul>${papers.length>10?`<a class="more" href="#/publications?topic=${t.id}" aria-label="View all ${papers.length} papers in Publications">+${papers.length-10} more</a>`:''}</div>
+    </section>`; }).join('')}
     <div style="height:16px"></div>
   </div>`;
 }

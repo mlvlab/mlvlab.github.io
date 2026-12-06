@@ -522,7 +522,8 @@ def main():
             'venue_short': prop(p, 'Venue (short)'), 'presentation': pres, 'badge': badge, 'collab': prop(p, 'Collaboration'),
             'note': prop(p, 'Note'), 'highlight': bool(prop(p, 'Highlight', default=False)), 'links': links,
             'members': [id_to_person[m] for m in prop(p, 'MLV Members', default=[]) if m in id_to_person], 'thumb': thumb,
-            '_topics': prop(p, 'Research Topics', default=[]), '_turl': turl,
+            'topics': sorted({topic_index[t] for t in prop(p, 'Research Topics', default=[]) if t in topic_index}),
+            '_turl': turl,
             '_tfiles': tfiles, '_source_id': r['id'],
         })
     # thumbnails from figure→publication relation (when a figure points at a paper that has no thumbnail yet)
@@ -547,16 +548,11 @@ def main():
     for n, r in enumerate(topic_rows, 1):
         p = r['properties']
         figs = [{'img': f['key'], 'caption': f['caption']} for f in fig_by_id.values() if f['topic'] == n and f['key'] in A]
-        rel = []
-        for pid in prop(p, 'Related Publications', default=[]):
-            if pid in pub_index:
-                pb = pubs[pub_index[pid] - 1]
-                rel.append({'venue': f"{pb['venue_short']} '{str(pb['year'])[2:]}", 'title': pb['title'], 'url': pb['url'], 'note': pb['presentation'], 'pub': pb['id']})
-                pb.setdefault('topics', []).append(n)
-        rel.sort(key=lambda x: -pubs[x['pub'] - 1]['year'])
+        # Use publication-owned topic relations and preserve the Publications order.
+        rel = [{'venue': f"{pb['venue_short']} '{str(pb['year'])[2:]}", 'title': pb['title'],
+                'url': pb['url'], 'note': pb['presentation'], 'pub': pb['id']}
+               for pb in pubs if n in pb['topics']]
         topics.append({'id': n, 'name': prop(p, 'Topic'), 'desc': prop(p, 'Description'), 'figures': figs, 'related': rel})
-    for pb in pubs:
-        pb['topics'] = sorted(set(pb.get('topics', []) + [topic_index[t] for t in pb.pop('_topics') if t in topic_index]))
 
     # ---- News
     news = []
