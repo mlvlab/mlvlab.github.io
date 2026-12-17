@@ -23,6 +23,7 @@ function setup({site = {}, highlights = []} = {}) {
   const nodes = {
     assets: {textContent: '{}'}, data: {textContent: JSON.stringify(data)},
     morenews: {}, newslist: {innerHTML: ''}, cidx: {}, ccap: {}, cprev: {}, cnext: {},
+    'collab-toggle': {setAttribute(name, value) { this[name] = value; }},
   };
   // Only the DOM boundary is replaced; the production renderers and handlers run unchanged.
   const images = highlights.map(() => ({classList: {toggle() {}}}));
@@ -453,6 +454,42 @@ test('empty Highlights still renders News without a carousel', () => {
   const output = vm.runInContext('homePage()', context);
   assert.match(output, />News</);
   assert.doesNotMatch(output, /id="carousel"/);
+});
+
+test('Home loops each local collaborator logo once per set, with accessible names only on the first copy', () => {
+  const {context} = setup();
+  const home = vm.runInContext('homePage()', context);
+  const rows = [...home.matchAll(/<div class="collab-set">(.*?)<\/div>\s*<div class="collab-set" aria-hidden="true">(.*?)<\/div>/g)];
+  assert.equal(rows.length, 3);
+  const groups = rows.map(([, logos, copy]) => {
+    assert.equal(copy, logos);
+    return [...logos.matchAll(/<img src="assets\/collaborators\/([^"]+)" alt="([^"]+)"/g)].map(match => match[1]);
+  });
+  const assets = fs.readdirSync(path.join(root, 'assets/collaborators')).filter(file => file.endsWith('.png'));
+  assert.deepEqual(groups.flat().sort(), assets.sort());
+  const [us, korea, institutions] = groups.map(group => group.map(file => path.basename(file, '.png')));
+  assert.deepEqual(us, ['meta', 'google', 'amazon', 'nvidia', 'adobe', 'snap-inc']);
+  assert.deepEqual(korea, ['kakao-brain', 'hyundai', 'naver-clova', 'hanwha-vision', 'lg-electronics',
+    'hyundai-mobis', 'kt', 'samsung-electronics', 'samsung-electro-mechanics', 'naver-map']);
+  assert.match(institutions.join(' '), /\bmsit mss\b/);
+  assert.match(institutions.join(' '), /\bku-anam-hospital ku-guro-hospital ku-ansan-hospital\b/);
+});
+
+test('Logo motion can be paused and resumed even when Highlights is empty', () => {
+  const {context, nodes} = setup();
+  let paused = false;
+  nodes['collab-logos'] = {classList: {toggle(name) {
+    assert.equal(name, 'paused');
+    return paused = !paused;
+  }}};
+  vm.runInContext('homeAfter()', context);
+  const toggle = nodes['collab-toggle'];
+  toggle.onclick();
+  assert.equal(paused, true);
+  assert.equal(toggle['aria-label'], 'Resume logo animation');
+  toggle.onclick();
+  assert.equal(paused, false);
+  assert.equal(toggle['aria-label'], 'Pause logo animation');
 });
 
 test('Show all displays every news item even without Highlights', () => {

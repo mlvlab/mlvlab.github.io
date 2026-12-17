@@ -58,12 +58,14 @@ def main():
     logo_target.mkdir(parents=True, exist_ok=True)
     for name in ('mlv_logo_white.png', 'mlv_logo_blue.png', 'kaist_logo_trans(white).png'):
         shutil.copyfile(HERE / 'assets' / 'logo' / name, logo_target / name)
-    # Repository-owned venue marks are independent of Notion's expiring asset URLs.
-    venue_assets = HERE / 'assets' / 'venues'
-    if venue_assets.exists():
-        target = OUT / 'assets' / 'venues'
+    # Publish local marks for both live and snapshot builds, without the source notes.
+    for folder in ('venues', 'collaborators'):
+        source = HERE / 'assets' / folder
+        if not source.is_dir():
+            continue
+        target = OUT / 'assets' / folder
         target.mkdir(parents=True, exist_ok=True)
-        for asset in venue_assets.iterdir():
+        for asset in source.iterdir():
             if asset.suffix.lower() in {'.svg', '.png', '.webp'}:
                 shutil.copyfile(asset, target / asset.name)
     (OUT / 'index.html').write_text(full, encoding='utf-8')

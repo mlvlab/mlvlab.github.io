@@ -158,13 +158,14 @@ People의 현재 멤버는 `Status = Current`를 사용합니다. `Group`은 기
 | `youtube_url`, `facebook_url`, `x_url` | SNS 링크 |
 | `youtube_icon_url`, `facebook_icon_url`, `x_icon_url` | SNS 아이콘 이미지 주소 |
 | `home_hero_image_url`, `research_banner_url` | 현재 상단 배너에 사용하지 않음. 공통 배경은 저장소의 `assets/bg/soc2.jpeg` 사용 |
-| `home_collaborators_image_url` | 홈 협력기관 이미지 주소 |
+| `home_collaborators_image_url` | 기존 협력기관 이미지의 백업용 주소. 홈에는 `assets/collaborators/`의 개별 PNG를 표시 |
 | `logo_url`, `banner_people_url`, `banner_photos_url` | 로고·People/Photos 배너 주소 |
 | `youtube_channel_id`, `youtube_auto_sync` | 자동 수집할 채널 ID와 사용 여부. 문자열 `false`로 자동 수집 중지 |
 
 `home_intro`, `contact_address_en`, `contact_address_ko`, `openings_en`, `openings_ko`는 **행의 페이지 본문이 있으면 본문을 우선**합니다. 그 밖의 행도 Value가 `(`로 시작하면 본문을 읽습니다. 본문을 사용하는 행에서 Value만 바꾸고 결과가 그대로라면 페이지 안쪽 내용을 확인하세요.
 
 - 뉴스의 `New` 체크박스는 사용하지 않습니다. 목록 맨 위의 `home_new_count`개에 자동으로 배지가 붙습니다. 개수에는 0 이상의 정수를 입력해 주세요.
+- **Supports & Collaborators** 로고를 추가하려면 `assets/collaborators/`에 PNG를 넣고 `template.html`의 `COLLABORATORS`에 파일명(확장자 제외), 대체 텍스트, 한 칸에서 차지할 너비(%)를 추가하세요. 세 줄은 서로 번갈아 반대 방향으로 움직이며, 기기에서 동작 줄이기를 설정하면 모든 로고가 고정된 격자로 표시됩니다.
 - 본문은 문단, 굵게, 링크, 기본 목록 위주로 작성합니다. 중첩 블록, 표, 토글, 본문 이미지, 콜아웃은 홈페이지로 자동 복제되지 않으며 제목·인용문의 Notion 디자인도 그대로 보존되지 않습니다.
 - Site Content의 이미지 Key는 **Value에 이미지 URL을 넣는 방식**입니다. 별도의 파일 첨부 열을 자동으로 읽지는 않습니다. 이 이미지의 원본도 영구 보관하고 snapshot을 갱신해 주세요.
 - MLV TV는 채널 RSS의 최근 최대 15개 영상 중 DB에 없는 영상을 목록 위에 자동 추가합니다. 특정 자동 영상을 숨기려면 해당 URL/ID를 DB에 추가하고 `Show on Site`를 끕니다.

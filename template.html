@@ -179,8 +179,36 @@ section.block.band{background:var(--band)}
 .news .notion-color-pink_background{background:#F8E2EF;color:#892761}
 .news .notion-color-red_background{background:#FBE4E4;color:#982026}
 ul.plain{list-style:none;margin:0;padding:0}
-.collab{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
-.collab img{display:block;margin:0 auto;width:100%;max-width:980px;max-height:560px;object-fit:contain}
+
+/* ---------- Supports & Collaborators ---------- */
+section.block.collaborators{padding:14px 0 20px}
+.collaborators .sec-head{align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:30px}
+.collaborators h2{font-size:clamp(19px,5.7vw,26px)}
+#collab-toggle{flex:none;width:38px;height:38px}
+#collab-toggle svg{fill:currentColor}
+/* Even the shortest row (six logos) must cover the visible strip. */
+.collab{--slot:clamp(142px,19vw,216px);max-width:1280px;margin:auto;display:grid;gap:clamp(12px,2vw,24px)}
+.collab-row{min-width:0;overflow:hidden;user-select:none;-webkit-touch-callout:none;
+  --fade:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.collab-track,.collab-set{display:flex;width:max-content}
+/* Two equal sets make a full loop at any viewport width. */
+.collab-track{animation:collab-scroll calc(var(--count) * 7.6s) linear infinite}
+.collab-row:nth-child(2) .collab-track{animation-direction:reverse;animation-delay:-4s}
+.collab-row:nth-child(3) .collab-track{animation-delay:-1.8s}
+@keyframes collab-scroll{to{transform:translateX(-50%)}}
+.collab-logo{display:flex;align-items:center;justify-content:center;width:var(--slot);height:calc(var(--slot) * .35);overflow:hidden}
+.collab-logo img{flex:none;max-width:none;height:auto}
+.collab.paused .collab-track,.collab.rv:not(.in) .collab-track,.collab-row:active .collab-track{animation-play-state:paused}
+@media (hover:hover){.collab-row:hover .collab-track{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce),print{
+  #collab-toggle,.collab-set[aria-hidden]{display:none}
+  .collab{max-width:1120px;padding:0 12px}
+  .collab-row,.collab-track{display:contents;animation:none}
+  .collab-set{width:auto;justify-content:center;flex-wrap:wrap;row-gap:12px}
+  .collab-logo{width:max(142px,20%);break-inside:avoid}
+  .collab-row:first-child .collab-logo{width:max(142px,16.66%)}
+}
 
 /* ---------- chips ---------- */
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -518,6 +546,7 @@ const ICON = {
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   play:'<svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>',
 };
 const TABS = [['home','Home'],['people','People'],['research','Research'],['publications','Publications'],['teaching','Teaching'],['photos','Photos'],['mlvtv','MLV TV'],['contact','Contact'],['openings','Openings']];
 const byId = new Map(D.people.map(p=>[p.id,p]));
@@ -613,6 +642,58 @@ function reveal(){
 }
 
 /* ---------- home ---------- */
+// Filename, accessible name and width as a percentage of the slot, including PNG margins.
+const COLLABORATORS = [
+  // US technology companies
+  [
+    ['meta','Meta',85],
+    ['google','Google',55],
+    ['amazon','Amazon',54],
+    ['nvidia','NVIDIA',73],
+    ['adobe','Adobe',59],
+    ['snap-inc','Snap Inc.',49],
+  ],
+  // Korean companies and services
+  [
+    ['kakao-brain','Kakao Brain',103],
+    ['hyundai','Hyundai Motor',42],
+    ['naver-clova','NAVER CLOVA',46],
+    ['hanwha-vision','Hanwha Vision',73],
+    ['lg-electronics','LG Electronics',76],
+    ['hyundai-mobis','Hyundai Mobis',57],
+    ['kt','KT',26],
+    ['samsung-electronics','Samsung Electronics',60],
+    ['samsung-electro-mechanics','Samsung Electro-Mechanics',64],
+    ['naver-map','NAVER Map',70],
+  ],
+  // Public agencies, universities, hospitals and research institutions
+  [
+    ['nier','National Institute of Environmental Research',83],
+    ['msit','Ministry of Science and ICT',87],
+    ['mss','Ministry of SMEs and Startups',71],
+    ['ku-anam-hospital','Korea University Anam Hospital',72],
+    ['ku-guro-hospital','Korea University Guro Hospital',72],
+    ['ku-ansan-hospital','Korea University Ansan Hospital',72],
+    ['korea-university','Korea University',62],
+    ['seoul-national-university','Seoul National University',74],
+    ['uw-madison','University of Wisconsin–Madison',65],
+    ['bk21-four','BK21 FOUR',65],
+    ['iitp','Institute of Information & Communications Technology Planning & Evaluation (IITP)',82],
+    ['etri','Electronics and Telecommunications Research Institute (ETRI)',62],
+    ['kisti','Korea Institute of Science and Technology Information (KISTI)',85],
+    ['kist','Korea Institute of Science and Technology (KIST)',73],
+    ['nec-labs-america','NEC Laboratories America',72],
+  ],
+];
+function collaboratorRow(row){
+  const logos = row.map(([file,name,width])=>
+    `<span class="collab-logo"><img src="assets/collaborators/${file}.png" alt="${esc(name)}" style="width:${width}%" draggable="false" decoding="async" fetchpriority="low"></span>`
+  ).join('');
+  return `<div class="collab-row"><div class="collab-track" style="--count:${row.length}">
+    <div class="collab-set">${logos}</div>
+    <div class="collab-set" aria-hidden="true">${logos}</div>
+  </div></div>`;
+}
 function venueTally(){
   const c = {}; D.pubs.forEach(p=>{ if(p.type==='Conference') c[p.venue_short]=(c[p.venue_short]||0)+1; });
   return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -645,10 +726,13 @@ function homePage(){
     <div class="sec-head"><h2>News</h2><button class="btn line" id="morenews">Show all ${D.news.length}</button></div>
     <ul class="news plain" id="newslist">${news.map(newsRow).join('')}</ul>
   </div></section>
-  <section class="block band"><div class="wrap">
-    <div class="sec-head"><h2>Supports &amp; Collaborators</h2></div>
-    <div class="collab"><img src="${img('collab')}" alt="Supports and collaborators"></div>
-  </div></section>`;
+  <section class="block collaborators" id="collaborators">
+    <div class="wrap sec-head">
+      <h2>Supports &amp; Collaborators</h2>
+      <button class="iconbtn" type="button" id="collab-toggle" aria-label="Pause logo animation" aria-controls="collab-logos">${ICON.pause}</button>
+    </div>
+    <div class="collab" id="collab-logos">${COLLABORATORS.map(collaboratorRow).join('')}</div>
+  </section>`;
 }
 // NEW badge is automatic: the newest N items (Site Content `home_new_count`, default 5). The Notion "New" checkbox is not used.
 const NEW_N = Number.isFinite(Number(S.home_new_count)) && Number(S.home_new_count) >= 0 ? Math.floor(Number(S.home_new_count)) : 5;
@@ -695,6 +779,12 @@ function newsText(n){
 }
 const newsRow = (n, i) => `<li><time>${n.date}</time><p>${newsText(n)}${i < NEW_N ? '<span class="pill">NEW</span>' : ''}</p></li>`;
 function homeAfter(){
+  const toggle = document.getElementById('collab-toggle');
+  toggle.onclick=()=>{
+    const paused = document.getElementById('collab-logos').classList.toggle('paused');
+    toggle.setAttribute('aria-label',paused?'Resume logo animation':'Pause logo animation');
+    toggle.innerHTML=paused?ICON.play:ICON.pause;
+  };
   document.getElementById('morenews').onclick=e=>{ document.getElementById('newslist').innerHTML=D.news.map(newsRow).join(''); e.target.remove(); };
   let i=0; const imgs=[...document.querySelectorAll('#carousel .frame img')]; if(!imgs.length) return;
   const show=k=>{ i=(k+imgs.length)%imgs.length; imgs.forEach((im,j)=>im.classList.toggle('on',j===i)); document.getElementById('cidx').textContent=`${i+1} / ${imgs.length}`; document.getElementById('ccap').textContent=D.highlights[i].caption; };
