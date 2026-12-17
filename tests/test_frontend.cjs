@@ -468,11 +468,13 @@ test('Home loops each local collaborator logo once per set, with accessible name
   const assets = fs.readdirSync(path.join(root, 'assets/collaborators')).filter(file => file.endsWith('.png'));
   assert.deepEqual(groups.flat().sort(), assets.sort());
   const [us, korea, institutions] = groups.map(group => group.map(file => path.basename(file, '.png')));
-  assert.deepEqual(us, ['meta', 'google', 'amazon', 'nvidia', 'adobe', 'snap-inc']);
-  assert.deepEqual(korea, ['kakao-brain', 'hyundai', 'naver-clova', 'hanwha-vision', 'lg-electronics',
-    'hyundai-mobis', 'kt', 'samsung-electronics', 'samsung-electro-mechanics', 'naver-map']);
-  assert.match(institutions.join(' '), /\bmsit mss\b/);
-  assert.match(institutions.join(' '), /\bku-anam-hospital ku-guro-hospital ku-ansan-hospital\b/);
+  assert.deepEqual(us, ['meta', 'google', 'amazon', 'nvidia', 'adobe', 'snap-inc', 'nec-labs-america']);
+  assert.deepEqual(korea.slice(0, 6), ['hyundai-mobis', 'kt', 'samsung-electronics',
+    'samsung-electro-mechanics', 'hyundai', 'lg-electronics']);
+  assert.deepEqual(korea.slice(6), ['kakao-brain', 'naver-clova', 'hanwha-vision', 'naver-map']);
+  assert.deepEqual(institutions.slice(0, 9), ['nier', 'msit', 'mss',
+    'korea-university', 'seoul-national-university', 'uw-madison',
+    'ku-anam-hospital', 'ku-guro-hospital', 'ku-ansan-hospital']);
 });
 
 test('Logo motion can be paused and resumed even when Highlights is empty', () => {

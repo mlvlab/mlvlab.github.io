@@ -134,6 +134,12 @@ class ImageFallbackTests(unittest.TestCase):
         return json.loads((self.root / 'build' / 'site_data.json').read_text()), \
             json.loads((self.root / 'build' / 'assets.json').read_text())
 
+    def test_generated_timestamp_uses_utc(self):
+        module = self.load()
+        with patch.object(module.time, 'gmtime', return_value=module.time.gmtime(0)):
+            data, _ = self.run_main(module, {})
+        self.assertEqual(data['generated'], '1970-01-01 00:00')
+
     def test_research_lists_use_publication_topics_without_curated_relations(self):
         module = self.load()
         hidden = self.row('hidden-paper', Title='Hidden paper', Year=2027,

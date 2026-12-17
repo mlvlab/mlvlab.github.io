@@ -186,16 +186,23 @@ section.block.collaborators{padding:14px 0 20px}
 .collaborators h2{font-size:clamp(19px,5.7vw,26px)}
 #collab-toggle{flex:none;width:38px;height:38px}
 #collab-toggle svg{fill:currentColor}
-/* Even the shortest row (six logos) must cover the visible strip. */
-.collab{--slot:clamp(142px,19vw,216px);max-width:1280px;margin:auto;display:grid;gap:clamp(12px,2vw,24px)}
+.collab{--slot:clamp(142px,19vw,216px);--step:7.6s;max-width:1280px;margin:auto;display:grid;gap:clamp(12px,2vw,24px)}
 .collab-row{min-width:0;overflow:hidden;user-select:none;-webkit-touch-callout:none;
   --fade:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
   -webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .collab-track,.collab-set{display:flex;width:max-content}
 /* Two equal sets make a full loop at any viewport width. */
-.collab-track{animation:collab-scroll calc(var(--count) * 7.6s) linear infinite}
-.collab-row:nth-child(2) .collab-track{animation-direction:reverse;animation-delay:-4s}
-.collab-row:nth-child(3) .collab-track{animation-delay:-1.8s}
+.collab-track{animation:collab-scroll calc(var(--count) * var(--step)) linear infinite}
+.collab-row:nth-child(2) .collab-track{animation-direction:reverse;animation-delay:calc(-.15 * var(--step))}
+.collab-row:nth-child(n+2){--fade:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+@media screen and (prefers-reduced-motion:no-preference){
+  /* Keep the first six Korean logos visible as they start moving right. */
+  .collab-row:nth-child(2){container-type:inline-size}
+  .collab-row:nth-child(2) .collab-logo{width:calc(100cqw / 6.6)}
+  @media (max-width:600px){
+    .collab-row:nth-child(2) .collab-logo img{scale:1.25}
+  }
+}
 @keyframes collab-scroll{to{transform:translateX(-50%)}}
 .collab-logo{display:flex;align-items:center;justify-content:center;width:var(--slot);height:calc(var(--slot) * .35);overflow:hidden}
 .collab-logo img{flex:none;max-width:none;height:auto}
@@ -644,7 +651,7 @@ function reveal(){
 /* ---------- home ---------- */
 // Filename, accessible name and width as a percentage of the slot, including PNG margins.
 const COLLABORATORS = [
-  // US technology companies
+  // US technology companies and NEC Laboratories America
   [
     ['meta','Meta',85],
     ['google','Google',55],
@@ -652,37 +659,38 @@ const COLLABORATORS = [
     ['nvidia','NVIDIA',73],
     ['adobe','Adobe',59],
     ['snap-inc','Snap Inc.',49],
+    ['nec-labs-america','NEC Laboratories America',72],
   ],
   // Korean companies and services
   [
-    ['kakao-brain','Kakao Brain',103],
-    ['hyundai','Hyundai Motor',42],
-    ['naver-clova','NAVER CLOVA',46],
-    ['hanwha-vision','Hanwha Vision',73],
-    ['lg-electronics','LG Electronics',76],
     ['hyundai-mobis','Hyundai Mobis',57],
     ['kt','KT',26],
     ['samsung-electronics','Samsung Electronics',60],
     ['samsung-electro-mechanics','Samsung Electro-Mechanics',64],
+    ['hyundai','Hyundai Motor',42],
+    ['lg-electronics','LG Electronics',76],
+    ['kakao-brain','Kakao Brain',103],
+    ['naver-clova','NAVER CLOVA',46],
+    ['hanwha-vision','Hanwha Vision',73],
     ['naver-map','NAVER Map',70],
   ],
   // Public agencies, universities, hospitals and research institutions
   [
-    ['nier','National Institute of Environmental Research',83],
-    ['msit','Ministry of Science and ICT',87],
-    ['mss','Ministry of SMEs and Startups',71],
-    ['ku-anam-hospital','Korea University Anam Hospital',72],
-    ['ku-guro-hospital','Korea University Guro Hospital',72],
-    ['ku-ansan-hospital','Korea University Ansan Hospital',72],
+    // Match the Taegeuk diameter to 14.5% of a slot despite different PNG margins.
+    ['nier','National Institute of Environmental Research',73.4],
+    ['msit','Ministry of Science and ICT',97.3],
+    ['mss','Ministry of SMEs and Startups',69.7],
     ['korea-university','Korea University',62],
     ['seoul-national-university','Seoul National University',74],
     ['uw-madison','University of Wisconsin–Madison',65],
+    ['ku-anam-hospital','Korea University Anam Hospital',72],
+    ['ku-guro-hospital','Korea University Guro Hospital',72],
+    ['ku-ansan-hospital','Korea University Ansan Hospital',72],
     ['bk21-four','BK21 FOUR',65],
     ['iitp','Institute of Information & Communications Technology Planning & Evaluation (IITP)',82],
     ['etri','Electronics and Telecommunications Research Institute (ETRI)',62],
     ['kisti','Korea Institute of Science and Technology Information (KISTI)',85],
     ['kist','Korea Institute of Science and Technology (KIST)',73],
-    ['nec-labs-america','NEC Laboratories America',72],
   ],
 ];
 function collaboratorRow(row){
@@ -1292,7 +1300,7 @@ const AFTER = {home:homeAfter, people:peopleAfter, publications:pubsAfter, resea
 document.getElementById('tabs').innerHTML = TABS.map(([p,l])=>`<a href="#/${p}" data-p="${p}">${l}</a>`).join('');
 document.getElementById('ftname').textContent = S.lab_name;
 document.getElementById('ftaddress').textContent = (S.address_en || '').split('\n').slice(0,2).join(', ');
-document.getElementById('gen').textContent = D.generated;
+document.getElementById('gen').textContent = `${D.generated} UTC`;
 document.getElementById('searchbtn').onclick = openSearch;
 document.getElementById('menubtn').onclick = ()=>setMenuOpen(!document.getElementById('tabs').classList.contains('open'));
 document.getElementById('tabs').addEventListener('click',onNavClick);

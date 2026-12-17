@@ -647,7 +647,8 @@ def main():
             print(f'youtube feed: {len(fresh)} new video(s) added automatically')
 
     data = {'site': site, 'people': people, 'pubs': pubs, 'topics': topics, 'news': news, 'teaching': teaching, 'photos': photos,
-            'videos': videos, 'socials': socials, 'highlights': highlights, 'generated': time.strftime('%Y-%m-%d %H:%M')}
+            'videos': videos, 'socials': socials, 'highlights': highlights,
+            'generated': time.strftime('%Y-%m-%d %H:%M', time.gmtime())}
     BUILD.mkdir(exist_ok=True)
     for filename, value in [('site_data.json', data), ('assets.json', A), ('image_metadata.json', IMAGE_METADATA)]:
         (BUILD / filename).write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
