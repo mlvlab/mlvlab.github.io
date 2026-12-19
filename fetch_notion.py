@@ -16,7 +16,7 @@ Image priority for every row: "… File" (uploaded to Notion) > "… URL" > snap
 The checked-in image backup keeps the site independent of expired source URLs.
 An unavailable image with a configured source or backup stops a full build.
 """
-import os, sys, json, re, io, hashlib, time, argparse, urllib.request, urllib.error
+import os, sys, json, re, io, hashlib, math, time, argparse, urllib.request, urllib.error
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -233,7 +233,7 @@ def sort_pubs(rows):
     return sorted(rows, key=key)
 
 def assign_integer_orders(rows):
-    """Allocate blanks oldest first, including hidden rows. A partial run can be resumed."""
+    """Keep manual fractions and fill blanks with consecutive integers, including hidden rows."""
     used = set()
     pending = []
     for row in rows:
@@ -243,16 +243,18 @@ def assign_integer_orders(rows):
         number = field['number']
         if number is None:
             pending.append(row)
-        elif number < 1 or int(number) != number or number in used:
-            raise ValueError(f"Invalid or duplicate integer Order on {row['id']}: {number}")
+        elif not math.isfinite(number) or number < 1:
+            raise ValueError(f"Invalid Order on {row['id']}: {number} (expected a finite number >= 1)")
+        elif number in used:
+            raise ValueError(f"Duplicate Order on {row['id']}: {number}")
         else:
-            used.add(int(number))
+            used.add(number)
 
-    maximum = max(used, default=0)
-    for row in sorted(pending, key=lambda r: (r['created_time'], r['id'])):
-        maximum += 1
-        api('PATCH', '/pages/' + row['id'], {'properties': {'Order': {'number': maximum}}})
-        row['properties']['Order']['number'] = maximum
+    next_order = math.floor(max(used, default=0)) + 1
+    pending.sort(key=lambda r: (r['created_time'], r['id']))
+    for number, row in enumerate(pending, start=next_order):
+        api('PATCH', '/pages/' + row['id'], {'properties': {'Order': {'number': number}}})
+        row['properties']['Order']['number'] = number
 
 
 ORDER_DESC_TABLES = ('publications', 'news', 'photos', 'videos', 'highlights')

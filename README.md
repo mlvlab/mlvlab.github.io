@@ -58,7 +58,7 @@ Publications에 새 행을 만들고 다음 항목을 입력합니다.
 | `Presentation`, `Collaboration`, `Note` | Oral 등 발표 정보, 협력기관, 추가 설명 |
 | `Order`, `Show on Site` | 순서와 표시 여부 |
 
-- 정수 순번으로 전환한 테이블은 전체 논문을 `Order` 내림차순으로 표시합니다. 연도 필터에서도 같은 순서를 유지합니다. 새 논문은 DB 전체 최댓값에 1을 더하거나, 빈칸으로 두어 다음 자동 빌드에서 번호를 받습니다.
+- 순번 자동 배정을 사용하는 테이블은 전체 논문을 `Order` 내림차순으로 표시합니다. 연도 필터에서도 같은 순서를 유지합니다. 새 논문은 `Order`를 비워 두면 다음 빌드에서 자동으로 정수 순번을 받습니다.
 - 썸네일은 `Thumbnail File`에 한 장을 직접 올리는 방법이 가장 간단합니다. 기존 Figures 이미지와의 연결이나 `Thumbnail` / `Thumbnail URL`도 읽지만 외부 URL의 접근 권한·만료에 영향을 받습니다.
 - `MLV Members`를 연결해야 멤버별 논문 조회에 포함됩니다. 저자 이름에 버튼이 붙으려면 `Authors`의 이름도 People의 영문 이름과 맞아야 합니다.
 - Publications의 `Research Topics`를 연결하면 다음 빌드부터 Research 페이지의 **Related papers**와 논문 수, Publications의 주제 필터에 함께 반영됩니다. Research 목록은 Publications와 같은 순서로 최대 10편을 표시하며, 남은 논문 수는 목록 아래의 **+N more**로 안내합니다. **+N more** 또는 **Open in Publications**를 누르면 해당 topic의 전체 목록을 확인할 수 있습니다. Topic에 표시하는 논문 수는 전체 개수입니다. Topics DB의 `Related Publications`는 사용하지 않습니다.
@@ -121,9 +121,11 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 | MLV TV | `Title`, `YouTube ID`, `YouTube URL`. 표준 watch/youtu.be URL을 쓰거나 11자리 ID를 입력 |
 | Site Content | `Key`, `Value`, 일부 행의 페이지 본문. 아래 표 참고 |
 
-### 정수 순번으로 전환하기
+### Order 입력과 자동 배정
 
-새 행에는 해당 DB의 숨김 행을 포함한 최댓값 + 1을 입력합니다. 빈 DB는 1부터 시작합니다. 정수 순번을 사용하는 DB에서 Order가 비어 있으면 빌드가 생성 시각 순으로 번호를 저장합니다. 이때 배포용 노션 연결에 페이지 수정 권한이 필요합니다. Teaching과 Site Content에는 Order가 없습니다.
+순번 자동 배정을 사용하는 DB에서는 숨김 행을 포함해 각 행에 서로 다른 1 이상의 숫자를 사용합니다. Home Highlights에서 `17`과 `16` 사이에 슬라이드를 넣으려면 새 행의 `Order`에 `16.5`를 입력하세요. 직접 입력한 소수점 값은 그대로 유지됩니다.
+
+`Order`를 비워 두면 빌드가 DB 최댓값보다 큰 첫 정수부터 생성 시각이 빠른 순서로 번호를 저장합니다. 최댓값이 `16.5`이면 `17`부터, 빈 DB에서는 `1`부터 시작합니다. 자동 배정에는 배포용 노션 연결의 페이지 수정 권한이 필요합니다. Teaching과 Site Content에는 Order가 없습니다.
 
 | 테이블 | 전환할 때 번호를 매기는 방법 | 홈페이지 표시 순서 |
 |---|---|---|
@@ -131,7 +133,7 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 | News | 기존 공개 목록의 첫 소식에 가장 큰 정수를 주고 아래로 갈수록 1씩 감소. 숨김 행에는 공개 목록보다 작은 번호 배정 | 새 Order 내림차순 |
 | Photos, MLV TV, Home Highlights | 기존 Order가 가장 큰 행부터 1, 2, 3, … 부여하고 기존 빈 값은 마지막에 배정 | 새 Order 내림차순. MLV TV의 채널 자동 수집 영상은 수동 등록 영상 앞에 표시 |
 
-다섯 DB의 설명에는 `홈페이지 정렬 = Order DESC`가 한 줄로 들어 있습니다. 이 문구는 빌드가 해당 테이블의 정수 순번을 인식하는 설정입니다. 개인 복제본의 기본 보기에서 Order 오름차순으로 확인한 뒤 운영 페이지의 같은 이름 테이블을 복제본 테이블로 교체합니다. 다음 빌드부터 교체한 테이블별로 적용되며 별도의 GitHub 변수 변경은 필요하지 않습니다.
+다섯 DB의 설명에는 `홈페이지 정렬 = Order DESC`가 한 줄로 들어 있습니다. 빌드는 이 문구가 있는 테이블에 순번 자동 배정과 내림차순 정렬을 적용합니다. 개인 복제본의 기본 보기에서 Order 오름차순으로 확인한 뒤 운영 페이지의 같은 이름 테이블을 복제본 테이블로 교체합니다. 다음 빌드부터 교체한 테이블별로 적용되며 별도의 GitHub 변수 변경은 필요하지 않습니다.
 
 전체 DB를 한꺼번에 이전하는 경우 GitHub Actions 변수 `NOTION_INTEGER_ORDER=migrating`으로 빌드를 일시 중지할 수 있습니다. 기본값과 `false`는 위 다섯 테이블의 설명을 확인합니다. `true`는 People, Research Topics, Research Figures까지 모두 정수 전환을 완료했을 때 사용하는 전체 적용 옵션입니다. 원본에서 기존 행의 번호만 변경할 때는 운영 페이지 ID에 맞는 변경표를 준비하고 `python migrate_order.py /path/to/order_changes.csv`로 확인한 뒤 같은 명령에 `--apply`를 붙입니다.
 

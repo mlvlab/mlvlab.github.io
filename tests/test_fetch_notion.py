@@ -116,7 +116,7 @@ class ImageFallbackTests(unittest.TestCase):
         for key, value in values.items():
             if isinstance(value, list):
                 props[key] = {'type': 'relation', 'relation': [{'id': v} for v in value]}
-            elif isinstance(value, int):
+            elif isinstance(value, (int, float)) or (key == 'Order' and value is None):
                 props[key] = {'type': 'number', 'number': value}
             else:
                 props[key] = {'type': 'rich_text', 'rich_text': [{'plain_text': value}]}
@@ -190,13 +190,39 @@ class ImageFallbackTests(unittest.TestCase):
         self.assertEqual([p['title'] for p in data['pubs']], ['Higher order', 'Newer year'])
         self.assertEqual([p['title'] for p in data['topics'][0]['related']], ['Higher order', 'Newer year'])
 
+    def test_highlights_keep_fractional_orders_between_adjacent_slides(self):
+        module = self.load()
+        rows = [self.row(str(n), Caption=str(n), Order=n, **{'Image URL': 'https://example.invalid/slide.png'})
+                for n in (16.5, 16, 17)]
+        with patch.object(module, 'api') as api:
+            data, _ = self.run_main(module, {'highlights': rows}, download=lambda url: PNG,
+                                    migrated=(module.CFG['data_sources']['highlights'],))
+        self.assertEqual([slide['caption'] for slide in data['highlights']], ['17', '16.5', '16'])
+        api.assert_not_called()
+
+    def test_blank_order_gets_next_integer_above_fractional_maximum(self):
+        module = self.load()
+        rows = [self.row('existing', Order=16.5), self.row('new', Order=None)]
+        with patch.object(module, 'api') as api:
+            display = module.ordered_rows(rows, 'highlights', True)
+            api.assert_called_once_with('PATCH', '/pages/new', {'properties': {'Order': {'number': 17}}})
+        self.assertEqual([row['properties']['Order']['number'] for row in display], [17, 16.5])
+
+    def test_invalid_or_duplicate_orders_fail_before_filling_blanks(self):
+        module = self.load()
+        for value in (-1, 0, 0.5, float('nan'), float('inf'), 16.5, 17.0):
+            with self.subTest(value=value), patch.object(module, 'api') as api:
+                rows = [self.row('blank', Order=None), self.row('a', Order=16.5),
+                        self.row('b', Order=17), self.row('invalid', Order=value)]
+                with self.assertRaisesRegex(ValueError, 'Order on invalid'):
+                    module.ordered_rows(rows, 'highlights', True)
+                api.assert_not_called()
+
     def test_integer_orders_include_hidden_rows_and_resume_after_partial_write(self):
         module = self.load()
         existing = self.row('hidden', Order=17)
         existing['properties']['Show on Site'] = {'type': 'checkbox', 'checkbox': False}
-        rows = [self.row('b'), existing, self.row('a')]
-        for row in (rows[0], rows[2]):
-            row['properties']['Order'] = {'type': 'number', 'number': None}
+        rows = [self.row('b', Order=None), existing, self.row('a', Order=None)]
         with patch.object(module, 'api', side_effect=[{}, OSError('offline')]):
             with self.assertRaises(OSError):
                 module.ordered_rows(rows, 'people', True)
@@ -219,10 +245,8 @@ class ImageFallbackTests(unittest.TestCase):
 
     def test_reversed_numbers_keep_display_order_for_ascending_lists(self):
         module = self.load()
-        old = [self.row('first', Order=0, Year=2026), self.row('second', Order=8, Year=2025),
-               self.row('third', Order=0, Year=2026)]
-        old[0]['properties']['Order']['number'] = 0.3
-        old[2]['properties']['Order']['number'] = 3.5
+        old = [self.row('first', Order=0.3, Year=2026), self.row('second', Order=8, Year=2025),
+               self.row('third', Order=3.5, Year=2026)]
         new = [self.row('first', Order=3, Year=2026), self.row('second', Order=1, Year=2025),
                self.row('third', Order=2, Year=2026)]
         for table in ('topics', 'photos', 'videos', 'highlights', 'figures'):
