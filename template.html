@@ -196,11 +196,16 @@ section.block.collaborators{padding:14px 0 20px}
 .collab-row:nth-child(2) .collab-track{animation-direction:reverse;animation-delay:calc(-.15 * var(--step))}
 .collab-row:nth-child(n+2){--fade:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 @media screen and (prefers-reduced-motion:no-preference){
-  /* Keep the first six Korean logos visible as they start moving right. */
-  .collab-row:nth-child(2){container-type:inline-size}
-  .collab-row:nth-child(2) .collab-logo{width:calc(100cqw / 6.6)}
+  /* Fit six Korean logos and use their sizing for every row on phones. */
+  .collab{container-type:inline-size;--compact-slot:calc(100cqw / 6.6)}
+  .collab-row:nth-child(2) .collab-logo{width:var(--compact-slot)}
+  @media (max-width:600px), (max-height:600px) and (pointer:coarse){
+    .collab-row .collab-logo{width:var(--compact-slot)}
+  }
   @media (max-width:600px){
-    .collab-row:nth-child(2) .collab-logo img{scale:1.25}
+    .collab-logo img{scale:1.25}
+    /* Give wide institutional marks room without shrinking or clipping their text. */
+    .collab-row:last-child .collab-logo{box-sizing:content-box;padding-inline:.75cqw}
   }
 }
 @keyframes collab-scroll{to{transform:translateX(-50%)}}
