@@ -113,7 +113,7 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 |---|---|
 | People | `Name`, `Korean Name`, `Group`, `Status`, `Position`, `Email`, `Tel`, `Google Scholar`, `Homepage`, `CV`, `Research Interests`, `Photo File`. 졸업생은 `Graduated`, `After Graduation`도 사용 |
 | News | `News title`, `Date`, 서식이 필요한 소식은 선택적으로 `Display text`, 추가 링크는 `Link 1`–`Link 3`, `Link Label 1`–`Link Label 3`. 전환된 테이블은 날짜와 관계없이 `Order`가 큰 소식부터 표시 |
-| Topics | `Topic`, `Description`. 주제별 논문 목록은 Publications의 `Research Topics`에서 자동 생성 |
+| Research Topics | `Topic`, `Description`, `Order`. Home, Research, Publications에 공개된 주제의 `Topic` 이름을 `Order` 순서대로 표시합니다. 주제별 논문 목록은 Publications의 `Research Topics`에서 자동 생성됩니다. |
 | Figures | `Caption`, `Image File`, `Topic`, 선택적으로 `Publication`. Topic·Publication 관계는 각각 첫 번째 항목만 사용 |
 | Teaching | `Semester`, `Year`, `Term`, `Course`, `Code`, `Note`, `Institution`. 연도 내림차순, 같은 해는 Fall 먼저, 다음 Course 이름순 |
 | Photos | `Caption`, `Image File` |

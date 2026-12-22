@@ -116,6 +116,28 @@ test('alumni tables show recent graduation months first and keep People Order fo
   }
 });
 
+test('Topic links, filters and paper labels use the ordered Notion names', () => {
+  const app = routeSetup();
+  vm.runInContext(`
+    D.topics = D.topics.slice(0, 2);
+    D.topics[0].name = 'Video & Vision';
+    D.topics[1].name = 'AI <Agents>';
+    D.pubs = [{...D.pubs[0], title:'Video paper', topics:[1]},
+              {...D.pubs[1], title:'Agent paper', topics:[2]}];
+  `, app.context);
+  for (const route of ['#/home', '#/research']) {
+    app.navigate(route);
+    const links = [...app.nodes.main.innerHTML.matchAll(/href="#\/research\?t=topic(\d+)"[^>]*><span[^>]*>([^<]+)<\/span>/g)];
+    assert.deepEqual(links.map(m => m.slice(1)), [['1', 'Video &amp; Vision'], ['2', 'AI &lt;Agents&gt;']]);
+  }
+  assert.match(app.nodes.main.innerHTML, /2 research topics/);
+  app.navigate('#/publications?topic=1');
+  assert.match(app.nodes.main.innerHTML, /data-v="1">Video &amp; Vision<\/button>.*data-v="2">AI &lt;Agents&gt;<\/button>/);
+  assert.match(app.nodes.pnote.innerHTML, /Video &amp; Vision/);
+  assert.match(app.nodes.plist.innerHTML, /Video paper[\s\S]*pub-topics[^>]*><span[^>]*>Video &amp; Vision<\/span>/);
+  assert.doesNotMatch(app.nodes.plist.innerHTML, /Agent paper/);
+});
+
 test('Research lists use publication topics and order instead of stale curated selections', () => {
   const {context} = setup();
   vm.runInContext(`

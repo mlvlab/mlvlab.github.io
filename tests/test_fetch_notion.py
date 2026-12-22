@@ -163,6 +163,17 @@ class ImageFallbackTests(unittest.TestCase):
         self.assertEqual(data['topics'][0]['related'], expected)
         self.assertEqual(data['topics'][1]['related'], expected)
 
+    def test_inserting_a_topic_with_fractional_order_preserves_paper_links(self):
+        module = self.load()
+        data, _ = self.run_main(module, {
+            'topics': [self.row('old', Topic='Agents', Order=1),
+                       self.row('new', Topic='Video', Order=0.5)],
+            'publications': [self.row('paper', Title='Agent paper', **{'Research Topics': ['old']})],
+        })
+        self.assertEqual([t['name'] for t in data['topics']], ['Video', 'Agents'])
+        self.assertEqual(data['pubs'][0]['topics'], [2])
+        self.assertEqual([len(t['related']) for t in data['topics']], [0, 1])
+
     def test_research_lists_update_when_a_publication_changes_topics(self):
         module = self.load()
         paper = self.row('paper', Title='Moving paper', Year=2026,

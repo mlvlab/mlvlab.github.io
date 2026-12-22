@@ -233,6 +233,8 @@ section.block.collaborators{padding:14px 0 20px}
 button.chip{cursor:pointer;border:1px solid transparent}
 button.chip.on{outline:2px solid var(--navy);outline-offset:1px}
 .topicbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.side-card .chips a,.topicbar a{max-width:100%;text-decoration:none}
+.side-card .chip,.topicbar .chip,.pub-topics .chip{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;text-align:left}
 .topicbar .chip{padding:8px 12px;font-size:13px;border-radius:6px}
 .topicbar .chip.all{background:var(--navy);color:#fff}
 
@@ -388,6 +390,7 @@ table.list td a{color:var(--navy);font-weight:700}
 /* ---------- research ---------- */
 .topic{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
 .topic:first-of-type{border-top:0}
+.topic h2{overflow-wrap:anywhere}
 .topic .desc{margin-top:14px;max-width:72ch;font-size:15.5px}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .figs.n1{grid-template-columns:minmax(0,560px)} .figs.n2{grid-template-columns:repeat(2,1fr)} .figs.n4{grid-template-columns:repeat(4,1fr)}
@@ -569,8 +572,8 @@ const isAuthor = (pub, id) => (sameIds.get(id)||[id]).some(x=>pub.members.includ
 const pubsOf = id => D.pubs.filter(p=>isAuthor(p,id));
 const pubCount = new Map(D.people.map(p=>[p.id,pubsOf(p.id).length]));
 const topicById = new Map(D.topics.map(t=>[t.id,t]));
-const shortTopic = t => ({1:'AGI & Multimodal QA',2:'AI for Science',3:'Generative Models',4:'Visual Understanding',5:'INR & 3D Vision',6:'Safe AI',7:'Medical Imaging'})[t.id] || t.name;
-const topicChip = (id, extra='') => { const t=topicById.get(id); return t ? `<span class="chip t${id} ${extra}">${esc(shortTopic(t))}</span>` : ''; };
+const topicChip = t => t ? `<span class="chip t${t.id}">${esc(t.name)}</span>` : '';
+const topicLinks = () => D.topics.map(t=>`<a href="#/research?t=topic${t.id}">${topicChip(t)}</a>`).join('');
 const banner = (key, title, sub, tall=false, extra='') => `<section class="banner${tall?' tall':''}${key==='hero'?' hero':''}"><img src="${img(key)}" alt=""><div class="copy"><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}${extra}</div></section>`;
 
 /* ---------- header state ---------- */
@@ -725,7 +728,7 @@ function homePage(){
     <div class="side">
       <div class="side-card"><h4>Join us</h4><p>Graduate applicants (대학원 지원) and undergraduate interns (학부 인턴): <a href="mailto:${S.pi_email}">${S.pi_email}</a></p></div>
       ${S.openings_open?`<div class="side-card"><h4>Open positions</h4><p>${esc(S.openings_title)}. <a href="#/openings">Read the call →</a></p></div>`:''}
-      <div class="side-card"><h4>Research areas</h4><div class="chips" style="margin-top:6px">${D.topics.map(t=>`<a href="#/research?t=topic${t.id}" style="text-decoration:none">${topicChip(t.id)}</a>`).join('')}</div></div>
+      <div class="side-card"><h4>Research areas</h4><div class="chips" style="margin-top:6px">${topicLinks()}</div></div>
     </div>
   </div></section>
   ${D.highlights.length ? `<section class="block band"><div class="wrap">
@@ -1104,7 +1107,7 @@ function pubRow(p, activeAuthor){
   }).join(', ');
   const links = Object.entries(p.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>`).join('');
   const paper = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Paper</a>` : '';
-  const topics = (p.topics||[]).map(t=>topicChip(t)).join('');
+  const topics = (p.topics||[]).map(id=>topicChip(topicById.get(id))).join('');
   const distinction = p.badge || p.presentation;
   const normalized = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
   const extraPresentation = p.presentation && !normalized(p.venue).includes(normalized(p.presentation));
@@ -1130,7 +1133,7 @@ function pubsPage(q){
   const years = [...new Set(D.pubs.map(p=>p.year))].sort((a,b)=>b-a);
   yearCut = years[0] - 6;   // e.g. 2026 → buttons 2020…2026 and "~2019"
   return banner('hero','Publications',`${D.pubs.length} papers · ${years[years.length-1]}–${years[0]}`) + `<div class="wrap">
-    <div class="topicbar" id="ptopic"><button class="chip all ${PF.topic?'':'on'}" data-v="">Show All</button>${D.topics.map(t=>`<button class="chip t${t.id} ${PF.topic===t.id?'on':''}" data-v="${t.id}">${esc(shortTopic(t))}</button>`).join('')}</div>
+    <div class="topicbar" id="ptopic"><button class="chip all ${PF.topic?'':'on'}" data-v="">Show All</button>${D.topics.map(t=>`<button class="chip t${t.id} ${PF.topic===t.id?'on':''}" data-v="${t.id}">${esc(t.name)}</button>`).join('')}</div>
     <div class="toolbar"><div class="row">
       <label class="input">${ICON.search}<input id="pq" placeholder="Search title, author, venue…" autocomplete="off"></label>
       <div class="seg" id="ptype"><button class="on" data-v="">All types</button>${TYPES.filter(t=>D.pubs.filter(p=>p.type===t).length>=2).map(t=>`<button data-v="${t}">${t}</button>`).join('')}</div>
@@ -1171,8 +1174,8 @@ function pubsAfter(){
 
 /* ---------- research ---------- */
 function researchPage(){
-  return banner('hero','Research','Seven directions, one goal: machines that see, reason and discover') + `<div class="wrap">
-    <div class="topicbar" style="margin-top:22px">${D.topics.map(t=>`<a href="#/research?t=topic${t.id}" style="text-decoration:none"><span class="chip t${t.id}">${esc(shortTopic(t))}</span></a>`).join('')}</div>
+  return banner('hero','Research',`${D.topics.length} research topic${D.topics.length===1?'':'s'} · Machines that see, reason and discover`) + `<div class="wrap">
+    <div class="topicbar" style="margin-top:22px">${topicLinks()}</div>
     ${D.topics.map(t=>{
       const papers = D.pubs.filter(p=>(p.topics||[]).includes(t.id));
       return `<section class="topic" id="topic${t.id}">
