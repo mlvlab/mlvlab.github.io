@@ -391,7 +391,9 @@ table.list td a{color:var(--navy);font-weight:700}
 .topic{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
 .topic:first-of-type{border-top:0}
 .topic h2{overflow-wrap:anywhere}
-.topic .desc{margin-top:14px;max-width:72ch;font-size:15.5px}
+.topic .desc{margin-top:14px;max-width:72ch;font-size:15.5px;overflow-wrap:anywhere}
+.topic .desc a{text-decoration:underline;text-underline-offset:3px}
+.topic .desc a:hover{color:var(--navy)}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .figs.n1{grid-template-columns:minmax(0,560px)} .figs.n2{grid-template-columns:repeat(2,1fr)} .figs.n4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:900px){.figs,.figs.n4{grid-template-columns:repeat(2,1fr)}}
@@ -537,7 +539,10 @@ const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 const plainmd = s => String(s||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*/g,'');
 const inline = t => esc(t)
   .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,b)=> b.startsWith('#')||b.startsWith('mailto:') ? `<a href="${b}">${a}</a>` : `<a href="${b}" target="_blank" rel="noopener">${a}</a>`)
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,b)=>{
+    if(!safeHref(b)) return a;
+    return b.startsWith('#')||b.startsWith('mailto:') ? `<a href="${b}">${a}</a>` : `<a href="${b}" target="_blank" rel="noopener">${a}</a>`;
+  })
   .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,p,u)=>`${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//,'').slice(0,48)}${u.length>56?'…':''}</a>`);
 function md(src){
   const lines = String(src||'').split('\n'); const out=[]; let para=[], list=[];
@@ -754,7 +759,7 @@ function homePage(){
 const NEW_N = Number.isFinite(Number(S.home_new_count)) && Number(S.home_new_count) >= 0 ? Math.floor(Number(S.home_new_count)) : 5;
 const NOTION_COLORS = new Set(['gray','brown','orange','yellow','green','blue','purple','pink','red']
   .flatMap(color=>[color, color+'_background']));
-function newsHref(value){
+function safeHref(value){
   if(typeof value !== 'string' || /[\u0000-\u001f\u007f-\u009f\\]/.test(value)) return '';
   const href = value.trim();
   if(!href || href.startsWith('//')) return '';
@@ -780,18 +785,20 @@ function newsDisplaySegments(n){
       });
   });
 }
-function newsText(n){
-  const segments = newsDisplaySegments(n);
-  if(!segments) return newsInstitutionColors(md(n.md).replace(/^<p>|<\/p>$/g,''));
-  return newsInstitutionColors(segments.map(segment=>{
+function renderSegments(segments){
+  return segments.map(segment=>{
     if(!segment || typeof segment.text !== 'string') return '';
     let text = esc(segment.text).replace(/\r\n?|\n/g,'<br>');
     if(segment.bold === true) text = `<strong>${text}</strong>`;
     if(NOTION_COLORS.has(segment.color)) text = `<span class="notion-color-${segment.color}">${text}</span>`;
-    const href = newsHref(segment.href);
+    const href = safeHref(segment.href);
     if(href) text = `<a href="${esc(href)}"${/^https?:/i.test(href)?' target="_blank" rel="noopener"':''}>${text}</a>`;
     return text;
-  }).join(''));
+  }).join('');
+}
+function newsText(n){
+  const segments = newsDisplaySegments(n);
+  return newsInstitutionColors(segments ? renderSegments(segments) : md(n.md).replace(/^<p>|<\/p>$/g,''));
 }
 const newsRow = (n, i) => `<li><time>${n.date}</time><p>${newsText(n)}${i < NEW_N ? '<span class="pill">NEW</span>' : ''}</p></li>`;
 function homeAfter(){
@@ -1173,6 +1180,10 @@ function pubsAfter(){
 }
 
 /* ---------- research ---------- */
+function topicDescription(t){
+  if(Array.isArray(t.desc_segments) && t.desc_segments.length) return renderSegments(t.desc_segments);
+  return inline(t.desc).replace(/\r\n?|\n/g,'<br>');
+}
 function researchPage(){
   return banner('hero','Research',`${D.topics.length} research topic${D.topics.length===1?'':'s'} · Machines that see, reason and discover`) + `<div class="wrap">
     <div class="topicbar" style="margin-top:22px">${topicLinks()}</div>
@@ -1181,7 +1192,7 @@ function researchPage(){
       return `<section class="topic" id="topic${t.id}">
       <div class="label">Topic ${String(t.id).padStart(2,'0')} · ${papers.length} papers</div>
       <h2 style="margin-top:6px">${esc(t.name)}</h2>
-      <p class="desc">${esc(t.desc)}</p>
+      <p class="desc">${topicDescription(t)}</p>
       <div class="figs n${Math.min(t.figures.length,4)}">${t.figures.map((f,i)=>`<figure class="fig"><button data-lb="fig" data-t="${t.id}" data-i="${i}"><img src="${img(f.img)}" alt="" loading="lazy"></button><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>
       <div class="related"><h4>Related papers <a href="#/publications?topic=${t.id}" style="font-weight:400;font-size:13.5px;margin-left:8px">Open in Publications →</a></h4><ul class="plain">${papers.slice(0,10).map(p=>`<li><span class="v">${esc(p.venue_short)}${p.year?` '${esc(String(p.year).slice(-2))}`:''}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}${p.presentation?` <span class="muted">${esc(p.presentation)}</span>`:''}</span></li>`).join('')}</ul>${papers.length>10?`<a class="more" href="#/publications?topic=${t.id}" aria-label="View all ${papers.length} papers in Publications">+${papers.length-10} more</a>`:''}</div>
     </section>`; }).join('')}

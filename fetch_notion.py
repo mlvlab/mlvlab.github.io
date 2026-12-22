@@ -165,8 +165,8 @@ def prop(props, *names, default=''):
 NOTION_TEXT_COLORS = ('gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red')
 NOTION_COLORS = frozenset(('default',) + NOTION_TEXT_COLORS + tuple(c + '_background' for c in NOTION_TEXT_COLORS))
 
-def news_segments(arr):
-    """News-only rich text; generic rich()/prop() keep their existing behavior."""
+def rich_text_segments(arr):
+    """Keep Notion link targets separate from their formatted display text."""
     segments = []
     for part in arr or []:
         annotations = part.get('annotations') or {}
@@ -185,7 +185,7 @@ def news_content(props):
         name = next((n for n in ('News title', 'Title', 'News') if props.get(n) is not None), 'News title')
     source = props.get(name) or {}
     parts = source.get(source.get('type'), []) if source.get('type') in ('title', 'rich_text') else []
-    segments = news_segments(parts)
+    segments = rich_text_segments(parts)
     formatted = any(s['bold'] or s['color'] != 'default' or s['href'] for s in segments)
     md = rich(parts) if formatted else prop(props, name)
     for k in (1, 2, 3):
@@ -195,7 +195,7 @@ def news_content(props):
         md += f' [{prop(props, label_name) or "Link"}]({url})'
         label = props.get(label_name) or {}
         label_parts = label.get(label.get('type'), []) if label.get('type') in ('title', 'rich_text') else []
-        label_segments = news_segments(label_parts) if plain(props, label_name) else []
+        label_segments = rich_text_segments(label_parts) if plain(props, label_name) else []
         if not label_segments:
             label_segments = [{'text': plain(props, label_name) or 'Link', 'bold': False,
                                'color': 'default', 'href': ''}]
@@ -554,7 +554,11 @@ def main():
         rel = [{'venue': f"{pb['venue_short']} '{str(pb['year'])[2:]}", 'title': pb['title'],
                 'url': pb['url'], 'note': pb['presentation'], 'pub': pb['id']}
                for pb in pubs if n in pb['topics']]
-        topics.append({'id': n, 'name': prop(p, 'Topic'), 'desc': prop(p, 'Description'), 'figures': figs, 'related': rel})
+        topic = {'id': n, 'name': prop(p, 'Topic'), 'desc': prop(p, 'Description'), 'figures': figs, 'related': rel}
+        segments = rich_text_segments(p.get('Description', {}).get('rich_text'))
+        if any(s['bold'] or s['href'] for s in segments):
+            topic['desc_segments'] = segments
+        topics.append(topic)
 
     # ---- News
     news = []

@@ -140,6 +140,25 @@ class ImageFallbackTests(unittest.TestCase):
             data, _ = self.run_main(module, {})
         self.assertEqual(data['generated'], '1970-01-01 00:00')
 
+    def test_topic_description_preserves_native_links_and_bold_text(self):
+        module = self.load()
+        topic = self.row('topic', Topic='Vision', Order=1)
+        url = 'https://example.org/AI_(vision)?a=1&b=2'
+        topic['properties']['Description'] = {'type': 'rich_text', 'rich_text': [
+            {'plain_text': 'See\n'},
+            {'plain_text': '[Project]', 'annotations': {'bold': True}, 'href': url},
+        ]}
+        data, _ = self.run_main(module, {'topics': [
+            topic, self.row('plain', Topic='Video', Order=2, Description='Plain text'),
+        ]})
+        formatted, plain = data['topics']
+        self.assertEqual(formatted['desc_segments'], [
+            {'text': 'See\n', 'bold': False, 'color': 'default', 'href': ''},
+            {'text': '[Project]', 'bold': True, 'color': 'default', 'href': url},
+        ])
+        self.assertEqual(plain['desc'], 'Plain text')
+        self.assertNotIn('desc_segments', plain)
+
     def test_research_lists_use_publication_topics_without_curated_relations(self):
         module = self.load()
         hidden = self.row('hidden-paper', Title='Hidden paper', Year=2027,

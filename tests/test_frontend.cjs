@@ -138,6 +138,29 @@ test('Topic links, filters and paper labels use the ordered Notion names', () =>
   assert.doesNotMatch(app.nodes.plist.innerHTML, /Agent paper/);
 });
 
+test('Research preserves Notion link labels, URLs, bold text and line breaks', () => {
+  const {context} = setup();
+  context.segments = [
+    {text: 'See <details> &\n'},
+    {text: '[Project]', bold: true, href: 'https://example.org/AI_(vision)?a=1&b=2'},
+    {text: ' or '}, {text: 'code', href: 'https://example.org/code'},
+    {text: ' <script>', href: 'javascript:bad()'},
+  ];
+  const html = vm.runInContext('D.topics[0].desc_segments = segments; researchPage()', context);
+  assert.equal(html.match(/<p class="desc">(.*?)<\/p>/)[1],
+    'See &lt;details&gt; &amp;<br>' +
+    '<a href="https://example.org/AI_(vision)?a=1&amp;b=2" target="_blank" rel="noopener"><strong>[Project]</strong></a>' +
+    ' or <a href="https://example.org/code" target="_blank" rel="noopener">code</a> &lt;script&gt;');
+});
+
+test('Research renders existing text and Markdown descriptions without unsafe links', () => {
+  const {context} = setup();
+  context.desc = 'Vision & <AI>\r\n[**Demo**](https://example.org/demo) [text](data:text/html,bad)';
+  const html = vm.runInContext('D.topics[0].desc = desc; researchPage()', context);
+  assert.equal(html.match(/<p class="desc">(.*?)<\/p>/)[1],
+    'Vision &amp; &lt;AI&gt;<br><a href="https://example.org/demo" target="_blank" rel="noopener"><strong>Demo</strong></a> text');
+});
+
 test('Research lists use publication topics and order instead of stale curated selections', () => {
   const {context} = setup();
   vm.runInContext(`
