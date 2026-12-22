@@ -147,8 +147,13 @@ section.block.band{background:var(--band)}
 .pub .thumb{transition:box-shadow .25s ease}
 .pub .thumb:has(button:hover){box-shadow:0 4px 14px rgba(15,31,56,.15)}
 .pub h4 a{transition:color .15s}
-.person,.fig,.video,.pgrid figure{transition:transform .25s ease,box-shadow .25s ease}
-.person:hover,.fig:hover,.video:hover,.pgrid figure:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,31,56,.12)}
+.person,.fig,.video,.pgrid figure{
+  --lift-motion:.4s cubic-bezier(.22,1,.36,1);
+  --card-transition:transform var(--lift-motion),box-shadow var(--lift-motion);
+  transition:var(--card-transition);
+  transition-delay:0s!important; /* Keep the inline scroll-reveal delay out of hover transitions. */
+}
+.person:hover,.fig:hover,.video:hover,.pgrid figure:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .video .th .play{transition:transform .2s ease,background-color .2s}
 .video:hover .th .play{transform:translate(-50%,-50%) scale(1.12);background:rgba(27,51,88,.85)}
 .chip{transition:filter .15s}
@@ -273,9 +278,7 @@ button.chip.on{outline:2px solid var(--navy);outline-offset:1px}
 .people-grid.fitted .person.interests-open{height:var(--person-expanded-height)}
 .people-grid.fitted .person.interests-open .photo{height:var(--person-expanded-photo-height)}
 .people-grid.fitted .person.interests-open .body{top:var(--person-expanded-photo-height)}
-.person{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1),height .36s cubic-bezier(.22,.61,.36,1)}
-.person.rv.in{transition-delay:0s!important}
-.person:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.person{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:var(--card-transition),height .36s cubic-bezier(.22,.61,.36,1)}
 .person .photo{aspect-ratio:4/5;background:var(--band);overflow:hidden;position:relative;display:block;flex:none}
 .person .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .person .photo .init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:var(--muted)}
