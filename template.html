@@ -368,7 +368,8 @@ table.list td a{color:var(--navy);font-weight:700}
 /* A single 24px metadata row overlays the figure's upper-left edge. */
 .pub .thumb{border-radius:4px;background:#fff;min-height:138px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 2px 7px rgba(15,31,56,.12)}
 .pub .thumb img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain;border-radius:4px;background:#fff}
-.pub .thumb button{width:100%;min-height:138px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;border-radius:4px}
+.pub .thumb button{position:relative;width:100%;min-height:138px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;border-radius:4px}
+.pub .thumb .preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px;pointer-events:none}
 .pub .thumb.placeholder{background:var(--band)}
 .pub .thumb .tile{font:500 12px/1.4 var(--body);color:var(--muted);text-align:center;padding:10px}
 .pub .thumb .tile svg{display:block;width:28px;height:28px;margin:0 auto 6px;color:#8C9BB0}
@@ -426,7 +427,7 @@ table.list td a{color:var(--navy);font-weight:700}
 .pgrid figure:hover img{transform:scale(1.03)}
 .pgrid figcaption{padding:9px 11px;font-size:12.5px;color:var(--muted);white-space:pre-line}
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(8,16,32,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.lightbox img{max-width:min(96vw,1200px);max-height:78vh;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox img,.lightbox video{max-width:min(96vw,1200px);max-height:78vh;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .lightbox p{color:#fff;margin-top:14px;font-size:15px;text-align:center;max-width:70ch}
 .lightbox .x{position:absolute;top:18px;right:18px;color:#fff;font-size:28px;line-height:1;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.12)}
 .lightbox .nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
@@ -603,6 +604,7 @@ function onNavClick(event){
 
 /* ---------- routing ---------- */
 let __routeVersion = 0, __routeAnimation = null, __targetTimer = null, __peopleCleanup = null;
+let __pubPreviews = null, __closeLightbox = null;
 function route(){
   const navigation = __routeVersion > 0;
   const version = ++__routeVersion;
@@ -610,6 +612,8 @@ function route(){
   if(__targetTimer!==null){ clearTimeout(__targetTimer); __targetTimer=null; }
   if(__io){ __io.disconnect(); __io=null; }
   if(__peopleCleanup){ __peopleCleanup(); __peopleCleanup=null; }
+  __pubPreviews?.disconnect();
+  __closeLightbox?.();
   const h = location.hash.replace(/^#\/?/,'') || 'home';
   const [page, qs] = h.split('?'); const q = new URLSearchParams(qs||'');
   const r = RENDER[page] ? page : 'home';
@@ -1109,6 +1113,88 @@ function venueBadge(p){
   if(!venue) return `<span class="pub-venue${p.type==='Preprint'?' preprint':''}">${esc(p.venue_short)} <span class="pub-year">${esc(p.year)}</span></span>`;
   return `<span class="pub-venue branded" style="--venue-color:${venue.color}"><span class="venue-label"><span class="venue-name">${esc(venue.label)}</span>${venue.workshop?' <span class="venue-workshop">Workshop</span>':''} <span class="pub-year">${esc(p.year)}</span></span></span>`;
 }
+function publicationThumbnail(p){
+  if(!p.thumb) return `<div class="tile"><span aria-hidden="true">${ICON.cv}</span>${esc(p.type||'Publication')}</div>`;
+  const preview = p.preview || p.thumb;
+  const motion = p.poster ? ` data-preview="${esc(preview)}"` : '';
+  const label = img(p.thumb).endsWith('.mp4') ? 'Play enlarged video' : 'Enlarge figure';
+  return `<button data-fig="${p.id}"${motion} aria-label="${label}"><img src="${esc(img(p.poster || preview))}" alt="" loading="lazy" decoding="async"></button>`;
+}
+
+function releaseVideo(video){
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+// Keep only a still image in the list until a preview stays in view.
+function watchPublicationPreviews(){
+  const buttons = document.querySelectorAll('#plist [data-preview]');
+  if(!buttons.length || !window.IntersectionObserver || window.navigator?.connection?.saveData) return null;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set(), pending = new Map();
+  function stop(button){
+    clearTimeout(pending.get(button));
+    pending.delete(button);
+    const media = button.querySelector('.preview');
+    if(!media) return;
+    if(media.tagName==='VIDEO') releaseVideo(media);
+    else media.removeAttribute('src');
+    media.remove();
+  }
+  function start(button){
+    pending.delete(button);
+    const src = img(button.dataset.preview);
+    const video = src.endsWith('.mp4');
+    const media = document.createElement(video ? 'video' : 'img');
+    media.className = 'preview';
+    media.setAttribute('aria-hidden','true');
+    media.style.visibility = 'hidden';
+    const show = ()=>{ media.style.visibility='visible'; };
+    if(video){
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
+      media.onplaying = show;
+    }else{
+      media.alt = '';
+      media.onload = show;
+    }
+    button.appendChild(media);
+    media.src = src;
+    if(video) media.play().catch(()=>{ if(media.isConnected) stop(button); });
+  }
+  function sync(){
+    for(const button of visible){
+      if(document.hidden || motion.matches || __closeLightbox) stop(button);
+      else if(!pending.has(button) && !button.querySelector('.preview')){
+        pending.set(button, setTimeout(()=>start(button), 150));
+      }
+    }
+  }
+  // Exclude the fixed header and sticky publication filters from the visible area.
+  const toolbar = document.querySelector('.toolbar');
+  const top = 72 + (toolbar?.offsetHeight || 0);
+  const observer = new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting && entry.target.isConnected) visible.add(entry.target);
+      else { visible.delete(entry.target); stop(entry.target); }
+    }
+    sync();
+  }, {rootMargin:`-${top}px 0px 0px`});
+  buttons.forEach(button=>observer.observe(button));
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',sync);
+  return {sync, disconnect(){
+    observer.disconnect();
+    visible.forEach(stop);
+    visible.clear();
+    document.removeEventListener('visibilitychange',sync);
+    motion.removeEventListener('change',sync);
+    __pubPreviews=null;
+  }};
+}
+
 function pubRow(p, activeAuthor){
   const nn = s => s.toLowerCase().split(/\s+/).filter(w=>w.replace('.','').length>1).join('').replace(/[^a-z]/g,'');
   const authors = p.authors.split(/,\s*/).map(a=>{
@@ -1124,7 +1210,7 @@ function pubRow(p, activeAuthor){
   return `<article class="pub" id="pub${p.id}">
     <div class="pub-visual">
       <div class="pub-meta">${venueBadge(p)}${distinction?`<span class="pub-distinction" title="${esc(p.presentation||distinction)}">${esc(distinction)}</span>`:''}</div>
-      <div class="thumb${p.thumb?'':' placeholder'}">${p.thumb?`<button data-fig="${p.id}" aria-label="Enlarge figure"><img src="${img(p.thumb)}" alt="" loading="lazy"></button>`:`<div class="tile"><span aria-hidden="true">${ICON.cv}</span>${esc(p.type||'Publication')}</div>`}</div>
+      <div class="thumb${p.thumb?'':' placeholder'}">${publicationThumbnail(p)}</div>
     </div>
     <div class="pub-body">
       <div class="titlerow"><h4>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</h4></div>
@@ -1168,7 +1254,9 @@ function renderPubs(){
   note.innerHTML = notes.length ? `<div class="filter-note">${notes.join(' · ')}<button id="pclear">Show all</button></div>` : '';
   document.querySelectorAll('#ptopic .chip').forEach(b=>b.classList.toggle('on', (b.dataset.v||'')===(PF.topic?String(PF.topic):'')));
   const html = list.map(p=>pubRow(p,PF.author)).join('');
+  __pubPreviews?.disconnect();
   document.getElementById('plist').innerHTML = html || `<div class="empty">No papers match. Try a shorter search or clear the filters.</div>`;
+  __pubPreviews = watchPublicationPreviews();
   const pc = document.getElementById('pclear'); if(pc) pc.onclick=()=>{ PF.author=null; PF.topic=null; history.replaceState(null,'','#/publications'); renderPubs(); };
   reveal();
   document.querySelectorAll('#plist [data-fig]').forEach(b=>b.onclick=()=>{ const p=D.pubs.find(x=>x.id===+b.dataset.fig); openLightbox([{img:p.thumb, caption:p.title}], 0); });
@@ -1225,12 +1313,24 @@ function photosPage(){
 function photosAfter(){ document.querySelectorAll('[data-lb="photo"]').forEach(b=>b.onclick=()=>openLightbox(D.photos, +b.dataset.i)); }
 
 function openLightbox(items, i){
+  __closeLightbox?.();
   const ov=document.getElementById('overlay');
-  const show=k=>{ i=(k+items.length)%items.length; ov.querySelector('img').src=img(items[i].img); ov.querySelector('p').textContent=items[i].caption||''; };
-  ov.innerHTML=`<div class="lightbox" role="dialog"><button class="x" aria-label="Close">×</button><button class="nav l" aria-label="Previous">${ICON.left}</button><img src="" alt=""><p></p><button class="nav r" aria-label="Next">${ICON.right}</button></div>`;
+  const video=img(items[i].img).endsWith('.mp4');
+  const player=video ? '<video controls autoplay muted loop playsinline></video>' : '<img alt="">';
+  ov.innerHTML=`<div class="lightbox" role="dialog"><button class="x" aria-label="Close">×</button><button class="nav l" aria-label="Previous">${ICON.left}</button>${player}<p></p><button class="nav r" aria-label="Next">${ICON.right}</button></div>`;
+  const media=ov.querySelector(video?'video':'img');
+  const show=k=>{ i=(k+items.length)%items.length; media.src=img(items[i].img); ov.querySelector('p').textContent=items[i].caption||''; };
   show(i);
-  const close=()=>{ ov.innerHTML=''; document.removeEventListener('keydown',key); };
-  const key=e=>{ if(e.key==='Escape')close(); if(e.key==='ArrowLeft')show(i-1); if(e.key==='ArrowRight')show(i+1); };
+  const close=()=>{
+    if(video) releaseVideo(media);
+    ov.innerHTML='';
+    document.removeEventListener('keydown',key);
+    __closeLightbox=null;
+    __pubPreviews?.sync();
+  };
+  __closeLightbox=close;
+  __pubPreviews?.sync();
+  const key=e=>{ if(e.key==='Escape')close(); if(items.length<2)return; if(e.key==='ArrowLeft')show(i-1); if(e.key==='ArrowRight')show(i+1); };
   ov.querySelector('.x').onclick=close; ov.querySelector('.l').onclick=()=>show(i-1); ov.querySelector('.r').onclick=()=>show(i+1);
   if(items.length<2) ov.querySelectorAll('.nav').forEach(n=>n.remove());   // single image: no prev/next
   ov.querySelector('.lightbox').onclick=e=>{ if(e.target.classList.contains('lightbox')) close(); };
@@ -1291,6 +1391,7 @@ function openingsAfter(){ document.querySelectorAll('.langs button').forEach(b=>
 
 /* ---------- search ---------- */
 function openSearch(){
+  __closeLightbox?.();
   const ov=document.getElementById('overlay');
   ov.innerHTML=`<div class="search"><div class="panel"><label class="input">${ICON.search}<input id="sq" placeholder="Search people, papers, topics, news…" autocomplete="off"></label><div class="results" id="sres"><div class="hint">Type to search across ${D.people.length} people, ${D.pubs.length} papers, ${D.topics.length} topics and ${D.news.length} news items.</div></div></div></div>`;
   const inp=ov.querySelector('#sq'); inp.focus();

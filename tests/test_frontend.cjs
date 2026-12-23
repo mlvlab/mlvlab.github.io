@@ -231,6 +231,76 @@ test('Research shows ten papers and links the remaining count to the full topic 
   }
 });
 
+test('Publication thumbnails initially reference only a poster or a small still', () => {
+  const {context} = setup();
+  vm.runInContext(`Object.assign(A, {full:'img/full.mp4', small:'img/small.mp4',
+    still:'img/still.webp', preview:'img/small.webp', figure:'img/full.webp'})`,context);
+  const thumb = fields=>{
+    context.paper={id:4, ...fields};
+    return vm.runInContext('publicationThumbnail(paper)',context);
+  };
+  for(const paper of [{thumb:'full', preview:'small', poster:'still'},
+    {thumb:'figure', preview:'preview', poster:'still'}, {thumb:'figure', poster:'still'}]){
+    const html=thumb(paper);
+    assert.match(html, /src="img\/still.webp" alt="" loading="lazy"/);
+    assert.ok(html.includes(`data-preview="${paper.preview || paper.thumb}"`));
+    assert.doesNotMatch(html, /<video|full\.mp4|full\.webp|small\.mp4|small\.webp/);
+  }
+  assert.match(thumb({thumb:'figure',preview:'preview'}), /src="img\/small.webp"/);
+  assert.match(thumb({thumb:'figure'}), /src="img\/full.webp"/);
+  assert.doesNotMatch(thumb({}), /<img|<video/);
+});
+
+test('Publication previews cancel fast scrolls and stop on hide, reduced motion and navigation', () => {
+  const app=routeSetup();
+  const {context}=app;
+  let intersect, onVisibility, onMotion, media, disconnected=false;
+  const motion={matches:false,addEventListener(_,fn){onMotion=fn;},removeEventListener(){onMotion=null;}};
+  context.window.matchMedia=()=>motion;
+  context.document.addEventListener=(_,fn)=>{onVisibility=fn;};
+  context.document.removeEventListener=()=>{onVisibility=null;};
+  const button={isConnected:true,dataset:{preview:'sample'},querySelector:()=>media,appendChild:m=>{media=m;}};
+  context.document.createElement=tag=>({tagName:tag.toUpperCase(),style:{},setAttribute(){},
+    play(){return Promise.resolve();},pause(){this.paused=true;},removeAttribute(){this.src='';},
+    load(){},remove(){media=null;}});
+  context.document.querySelectorAll=()=>[button];
+  context.IntersectionObserver=context.window.IntersectionObserver=class {
+    constructor(fn){intersect=visible=>fn([{target:button,isIntersecting:visible}]);}
+    observe(){} disconnect(){disconnected=true;}
+  };
+  vm.runInContext("A.sample='img/test.mp4'; __pubPreviews=watchPublicationPreviews()",context);
+  const advance=()=>{for(const [id,fn] of app.pending){app.pending.delete(id);fn();}};
+  intersect(true);
+  assert.equal(media,undefined);
+  intersect(false);
+  advance();
+  assert.equal(media,undefined);
+  intersect(true);
+  advance();
+  const video=media;
+  assert.equal(video.src,'img/test.mp4');
+  assert.ok(video.loop && video.muted && video.playsInline);
+  context.document.hidden=true;
+  onVisibility();
+  assert.ok(video.paused && !video.src && !media);
+  context.document.hidden=false;
+  motion.matches=true;
+  onVisibility();
+  advance();
+  assert.ok(!media);
+  vm.runInContext("A.sample='img/test.webp'",context);
+  motion.matches=false;
+  onMotion();
+  advance();
+  assert.equal(media.tagName,'IMG');
+  intersect(false);
+  assert.ok(!media);
+  intersect(true);
+  vm.runInContext('__pubPreviews.disconnect()',context);
+  advance();
+  assert.ok(disconnected && !media && !onMotion && !onVisibility);
+});
+
 test('People cards include every interest and disclose extras with an accessible +N button', () => {
   const {context} = setup();
   const person = snapshot.people.find(p => p.name === 'Dohwan Ko');

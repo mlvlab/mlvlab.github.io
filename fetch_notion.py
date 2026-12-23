@@ -5,7 +5,7 @@ fetch_notion.py — Notion "MLV Lab homepage DB" → site_data.json (+ images)
 Reads the 10 databases under the "MLV Lab homepage DB" page through the official
 Notion API and writes:
   build/site_data.json      the data the template renders
-  site/img/…                every image the site needs (downloaded/resized)
+  site/img/…                local images, videos and their previews
 
 Usage:
   export NOTION_TOKEN=secret_xxx          # internal integration token
@@ -32,6 +32,8 @@ try:
     from PIL import Image
 except ImportError:
     Image = None
+else:
+    from publication_media import animated_webp, encode_video, image_previews, is_mp4
 
 # ----------------------------------------------------------------------------- Notion API
 def api(method, path, body=None, retries=4):
@@ -381,10 +383,18 @@ def youtube_feed(channel_id):
         if vid is not None and vid.text: out.append({'id': vid.text.strip(), 'title': (title.text or '').strip() if title is not None else '', 'published': (pub.text or '')[:10] if pub is not None else ''})
     return out
 
-def save_image(key, kind, sources, label='', no_images=False, source_id=None):
-    """Try each source (Notion file URL, external URL, snapshot path) → site/img/<hash>.webp. Returns relative path or ''."""
+def store_asset(encoded, ext):
+    # The URL changes with the content, even when a Notion row number is reused.
+    out = IMG / f'{hashlib.sha256(encoded).hexdigest()}.{ext}'
+    out.write_bytes(encoded)
+    return f'img/{out.name}'
+
+
+def save_image(key, kind, sources, label='', no_images=False, source_id=None, variants=None):
+    """Try uploads, related files, URLs and backups. Only publication thumbnails accept video."""
     IMG.mkdir(parents=True, exist_ok=True)
     width = CFG['image_widths'].get(kind, 900)
+    publication = key.startswith('pubthumb:') and Image is not None
     # Google Sites image URLs (lh3.googleusercontent.com/sitesv/...) are re-signed on every page view and
     # always answer 403 outside the site, so they are skipped silently; the bundled snapshot copy is used instead.
     sources = [s for s in sources if s]
@@ -401,11 +411,21 @@ def save_image(key, kind, sources, label='', no_images=False, source_id=None):
                 data = Path(src).read_bytes()
             ext = 'png' if data[:4] == b'\x89PNG' and kind == 'social' else 'webp'
             encoded = data
+            if publication and is_mp4(data):
+                video = encode_video(data, width, cached=snap is not None and src == str(snap))
+                path = store_asset(video['thumb'], 'mp4')
+                if variants is not None:
+                    variants.update(preview=store_asset(video['preview'], 'mp4'),
+                                    poster=store_asset(video['poster'], 'webp'))
+                record_image(key, label, source_id)
+                return path
             if Image is not None:
                 im = Image.open(io.BytesIO(data)); im.load()
                 if not src.startswith('http') and (im.format or '').lower() == ext and im.width <= width:
                     # Repeated backup refreshes must not recompress existing WebP images.
                     encoded = data
+                elif publication and getattr(im, 'is_animated', False):
+                    encoded = animated_webp(im, width, 82)
                 else:
                     if im.mode not in ('RGB', 'RGBA'): im = im.convert('RGBA' if 'A' in im.mode else 'RGB')
                     if im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
@@ -414,11 +434,9 @@ def save_image(key, kind, sources, label='', no_images=False, source_id=None):
                     buffer = io.BytesIO()
                     im.save(buffer, format=ext.upper(), quality=82)
                     encoded = buffer.getvalue()
-            # Image URLs must change with their bytes, even when row numbers are reused.
-            out = IMG / f'{hashlib.sha256(encoded).hexdigest()}.{ext}'
-            out.write_bytes(encoded)
+            path = store_asset(encoded, ext)
             record_image(key, label, source_id)
-            return f'img/{out.name}'
+            return path
         except Exception as e:  # try the next candidate
             errors.append(f'{str(e)[:60]} ({src[:50]})')
     if not no_images and (sources or snap):
@@ -536,14 +554,21 @@ def main():
     # Uploaded file → usable related figure → URL → title/identity-matched backup.
     for pb in pubs:
         turl = pb.pop('_turl'); tfiles = pb.pop('_tfiles'); source_id = pb.pop('_source_id')
+        variants = {}
         if pb['thumb'] and not tfiles:
             record_image(pb['thumb'], pb['title'], category='pubthumb')
-            continue
-        related = [str(OUT / A[pb['thumb']])] if pb['thumb'] else []
-        key = f"pubthumb:{pb['id']}"
-        path = save_image(key, 'fig', tfiles + related + [turl], label=pb['title'],
-                          no_images=no_img, source_id=source_id)
-        if path: A[key] = path; pb['thumb'] = key
+        else:
+            related = [str(OUT / A[pb['thumb']])] if pb['thumb'] else []
+            key = f"pubthumb:{pb['id']}"
+            path = save_image(key, 'fig', tfiles + related + [turl], label=pb['title'],
+                              no_images=no_img, source_id=source_id, variants=variants)
+            if path: A[key] = path; pb['thumb'] = key
+        if pb['thumb'] and not variants and Image is not None:
+            for field, encoded in image_previews(OUT / A[pb['thumb']]).items():
+                variants[field] = store_asset(encoded, 'webp')
+        for field, path in variants.items():
+            pb[field] = f"pub{field}:{pb['id']}"
+            A[pb[field]] = path
 
     # ---- Topics
     topics = []

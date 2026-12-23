@@ -95,6 +95,14 @@ class SiteBackupTests(unittest.TestCase):
         errors = validate({}, {'logo': '../source.png'}, self.root, require_static=False)
         self.assertTrue(any('local img/ path' in error for error in errors), errors)
 
+    def test_video_needs_a_preview_and_poster_and_cannot_replace_other_images(self):
+        paper = {'thumb': 'pubthumb:1', 'poster': 'pubposter:1'}
+        assets = {'pubthumb:1': 'img/clip.mp4', 'person:1': 'img/clip.mp4'}
+        errors = validate({'pubs': [paper]}, assets, self.root, require_static=False)
+        self.assertIn('missing asset: pubposter:1', errors)
+        self.assertIn('pubthumb:1: missing video preview or poster', errors)
+        self.assertIn('person:1: video outside a publication thumbnail', errors)
+
     def test_extracts_json_without_executing_page_scripts(self):
         html = '''<script>throw new Error('do not run');</script>
         <script type="application/json" id="data">{"news":[{"md":"x < y"}]}</script>

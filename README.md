@@ -51,7 +51,7 @@ Publications에 새 행을 만들고 다음 항목을 입력합니다.
 | `Authors` | 저자를 쉼표로 구분한 문자열 |
 | `Venue`, `Venue (short)` | 학회·저널 전체 이름과 짧은 이름 |
 | `Paper Link` | 논문 URL |
-| `Thumbnail File` | 홈페이지 목록에 표시할 대표 그림 파일 |
+| `Thumbnail File` | 논문을 대표하는 이미지, 움직이는 GIF 또는 MP4 파일 1개 |
 | `MLV Members` | 저자에 해당하는 People 행과 관계 연결 |
 | `Research Topics` | 해당 연구 주제와 관계 연결 |
 | `Code`, `Video`, `Slides`, `Poster`, `Project Page`, `Demo`, `Supplement` | 필요한 추가 링크 |
@@ -59,7 +59,10 @@ Publications에 새 행을 만들고 다음 항목을 입력합니다.
 | `Order`, `Show on Site` | 순서와 표시 여부 |
 
 - 순번 자동 배정을 사용하는 테이블은 전체 논문을 `Order` 내림차순으로 표시합니다. 연도 필터에서도 같은 순서를 유지합니다. 새 논문은 `Order`를 비워 두면 다음 빌드에서 자동으로 정수 순번을 받습니다.
-- 썸네일은 `Thumbnail File`에 한 장을 직접 올리는 방법이 가장 간단합니다. 기존 Figures 이미지와의 연결이나 `Thumbnail` / `Thumbnail URL`도 읽지만 외부 URL의 접근 권한·만료에 영향을 받습니다.
+- 썸네일은 `Thumbnail File`에 파일 1개를 직접 올리면 됩니다. 기존 Figures 이미지와의 연결이나 `Thumbnail` / `Thumbnail URL`도 읽지만 외부 URL의 접근 권한·만료에 영향을 받습니다. 논문 아래 **Video** 링크는 기존처럼 별도로 사용할 수 있습니다.
+- JPG·PNG는 WebP, 움직이는 GIF는 애니메이션 WebP로 변환합니다. 목록에서는 최대 560px로 줄인 파일이 더 작을 때 사용하며, 클릭하면 큰 이미지를 불러옵니다.
+- MP4는 소리를 제거하고 H.264로 변환합니다. 목록용 영상은 긴 변 최대 560px, 최대 24fps로 만들고, 확대용 영상은 긴 변 최대 1400px로 따로 저장합니다. 짧은 시연 영상을 권장합니다.
+- GIF와 MP4는 먼저 정지 화면을 보여주고 화면 안에 머무를 때만 미리보기를 재생합니다. 브라우저가 동작 줄이기나 데이터 절약을 요청하면 썸네일을 클릭해 재생할 수 있습니다.
 - `MLV Members`를 연결해야 멤버별 논문 조회에 포함됩니다. 저자 이름에 버튼이 붙으려면 `Authors`의 이름도 People의 영문 이름과 맞아야 합니다.
 - Publications의 `Research Topics`를 연결하면 다음 빌드부터 Research 페이지의 **Related papers**와 논문 수, Publications의 주제 필터에 함께 반영됩니다. Research 목록은 Publications와 같은 순서로 최대 10편을 표시하며, 남은 논문 수는 목록 아래의 **+N more**로 안내합니다. **+N more** 또는 **Open in Publications**를 누르면 해당 topic의 전체 목록을 확인할 수 있습니다. Topic에 표시하는 논문 수는 전체 개수입니다. Topics DB의 `Related Publications`는 사용하지 않습니다.
 - `Presentation`에 Gold Star, Spotlight, Oral, Highlight가 있으면 해당 배지가 표시됩니다. 별도의 `Highlight` 체크박스는 현재 화면에서 사용하지 않습니다.
@@ -186,6 +189,8 @@ People의 현재 멤버는 `Status = Current`를 사용합니다. `Group`은 기
 
 ### 자동 백업과 배포 검사
 
+MP4가 포함된 빌드와 백업 검증에는 `ffmpeg`(libx264 포함)와 `ffprobe`가 필요합니다. GitHub Actions에서는 자동으로 준비하며, 로컬 macOS에서는 `brew install ffmpeg`로 설치할 수 있습니다. 백업에는 목록용 파일과 확대용 파일이 모두 포함됩니다.
+
 Actions는 생성한 사이트를 `validate_site.py`로 검사하고, **site-backup**이라는 다운로드 가능한 artifact를 **90일** 보관하도록 요청합니다. 실제 보관 기간은 GitHub 조직·저장소 정책의 제한을 받을 수 있습니다. 장기 보관할 실행의 백업은 만료 전에 내려받으세요.
 
 **Notion 조회가 실패하면 오래된 데이터로 자동 대체해 배포하지 않습니다.** 실패 원인을 수정하고 빌드를 다시 실행합니다. 마지막으로 성공한 사이트를 새 배포로 덮어쓰지 않도록 하는 동작이며, `snapshot/`은 필요할 때 선택하는 수동 복구 수단입니다.
@@ -241,6 +246,7 @@ open site/index.html
 |---|---|
 | `config.json` | `parent_page`(DB들이 있는 상위 페이지), 예비 데이터 소스 ID, 이미지 크기, 기본 YouTube 채널 |
 | `fetch_notion.py` | Notion 데이터·이미지 읽기, snapshot 대체 이미지 연결 |
+| `publication_media.py` | 논문 썸네일의 WebP·MP4 변환과 영상 검증 |
 | `render.py` | 데이터와 template으로 사이트 생성, `--snapshot` 수동 복구 |
 | `template.html` | 화면 디자인·메뉴·표시 기능 |
 | `validate_site.py` | 생성 사이트·이미지의 배포 전 검사 |

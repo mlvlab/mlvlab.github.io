@@ -108,6 +108,9 @@ def preserve_previous(previous, source_root, staged):
     for collection in (previous, previous.get('archive', {})):
         remap = {}
         for key, rel in collection.get('files', {}).items():
+            # Active snapshots include all variants. Only archive the recoverable full source.
+            if key.startswith(('pubpreview:', 'pubposter:')):
+                continue
             if not local_image_path(rel):
                 raise ValueError(f'Invalid previous backup image path: {rel}')
             content = (source_root / rel).read_bytes()
@@ -135,7 +138,7 @@ def preserve_previous(previous, source_root, staged):
             for label, keys in values.items():
                 saved = archive['aliases'].setdefault(category, {}).setdefault(label, [])
                 for key in keys:
-                    if remap[key] not in saved:
+                    if key in remap and remap[key] not in saved:
                         saved.append(remap[key])
     errors = validate({}, archive['files'], staged, require_static=False)
     if errors:
@@ -165,9 +168,12 @@ def create_snapshot(data, assets, read_asset, destination, metadata=None, source
         for key, rel in assets.items():
             if rel not in by_source:
                 content = read_asset(rel)
-                with Image.open(io.BytesIO(content)) as image:
-                    image.load()
-                    extension = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp', 'GIF': 'gif'}.get(image.format)
+                if rel.endswith('.mp4'):
+                    extension = 'mp4'  # validate() checks the staged stream before replacement.
+                else:
+                    with Image.open(io.BytesIO(content)) as image:
+                        image.load()
+                        extension = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp', 'GIF': 'gif'}.get(image.format)
                 if not extension:
                     raise ValueError(f'Unsupported image format: {rel}')
                 digest = hashlib.sha256(content).hexdigest()

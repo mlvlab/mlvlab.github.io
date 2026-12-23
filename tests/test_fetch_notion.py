@@ -4,10 +4,16 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 from contextlib import redirect_stdout, redirect_stderr
+
+from publication_media import video_info
+from refresh_snapshot import create_snapshot
+from validate_site import validate
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -537,6 +543,81 @@ class ImageFallbackTests(unittest.TestCase):
         data, assets = self.run_main(module, {'publications': [self.row('paper-row', Title='Paper title')]})
         self.assertEqual(data['pubs'][0]['thumb'], 'pubthumb:1')
         self.assertIn('pubthumb:1', assets)
+
+    def publication_upload(self, module, payload):
+        paper = self.row('paper-row', Title='Media paper')
+        paper['properties']['Thumbnail File'] = {'type': 'files', 'files': [
+            {'file': {'url': 'https://example.invalid/opaque?token=temporary'}}]}
+        data, assets = self.run_main(module, {'publications': [paper]}, download=lambda url: payload)
+        data = {'pubs': data['pubs']}  # Isolate the publication bundle from the lab's social icons.
+        self.assertEqual(validate(data, assets, module.OUT, require_static=False), [])
+        self.assertNotIn('temporary', json.dumps([data, assets]))
+        return data, assets
+
+    def test_publication_gif_preserves_frames_and_timing_with_a_still_poster(self):
+        module = self.load()
+        buffer = io.BytesIO()
+        frames = [module.Image.new('RGB', (840, 420), color) for color in ('red', 'blue', 'green')]
+        frames[0].save(buffer, 'GIF', save_all=True, append_images=frames[1:], duration=[50, 110, 240], loop=0)
+        data, assets = self.publication_upload(module, buffer.getvalue())
+        paper = data['pubs'][0]
+        for field, width in [('thumb', 840), ('preview', 560), ('poster', 280)]:
+            with module.Image.open(module.OUT / assets[paper[field]]) as im:
+                self.assertEqual((im.format, im.width), ('WEBP', width))
+                if field == 'poster':
+                    self.assertEqual(im.n_frames, 1)
+                    continue
+                durations = []
+                for i in range(im.n_frames):
+                    im.seek(i)
+                    im.load()
+                    durations.append(im.info['duration'])
+                self.assertEqual(durations, [50, 110, 240])
+                self.assertEqual(im.info['loop'], 0)
+
+    def test_publication_static_image_has_a_smaller_preview_and_full_resolution_on_click(self):
+        module = self.load()
+        buffer = io.BytesIO()
+        module.Image.linear_gradient('L').resize((1200, 800)).save(buffer, 'PNG')
+        data, assets = self.publication_upload(module, buffer.getvalue())
+        paper = data['pubs'][0]
+        self.assertNotIn('poster', paper)
+        for field, width in [('thumb', 1200), ('preview', 560)]:
+            with module.Image.open(module.OUT / assets[paper[field]]) as image:
+                self.assertEqual((image.format, image.width), ('WEBP', width))
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'FFmpeg is required')
+    def test_publication_mp4_is_silent_optimized_and_recoverable_after_snapshot_refresh(self):
+        module = self.load()
+        source = self.root / 'clip.mp4'
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=800x400:r=30',
+                        '-f', 'lavfi', '-i', 'sine', '-t', '1', '-c:v', 'mpeg4', '-c:a', 'aac',
+                        str(source)], check=True)
+        data, assets = self.publication_upload(module, source.read_bytes())
+        paper = data['pubs'][0]
+        full = module.OUT / assets[paper['thumb']]
+        preview = module.OUT / assets[paper['preview']]
+        self.assertEqual(video_info(full)['width'], 800)
+        small = video_info(preview)
+        self.assertEqual((small['width'], small['height'], small['avg_frame_rate']), (560, 280, '24/1'))
+        content = preview.read_bytes()
+        self.assertLess(content.index(b'moov'), content.index(b'mdat'))
+        with module.Image.open(module.OUT / assets[paper['poster']]) as poster:
+            self.assertEqual((poster.format, poster.size), ('WEBP', (280, 140)))
+        metadata = json.loads((self.root / 'build/image_metadata.json').read_text())
+        manifest = create_snapshot(data, assets, lambda rel: (module.OUT / rel).read_bytes(),
+                                   self.snapshot, metadata=metadata)
+        self.assertEqual(manifest['files'], assets)
+        # Hide the paper, then recover its full video by stable Notion identity.
+        hidden = create_snapshot({}, {}, lambda rel: b'', self.snapshot, metadata={})
+        archive = hidden['archive']
+        self.assertEqual(len(archive['files']), 1)
+        restored, files = self.run_main(self.load(archive=archive), {
+            'publications': [self.row('paper-row', Title='Renamed paper')]})
+        self.assertEqual(files[restored['pubs'][0]['thumb']], assets[paper['thumb']])
+        self.assertEqual(validate({'pubs': restored['pubs']}, files, module.OUT, require_static=False), [])
+        preview.write_bytes(content[:len(content)//2])
+        self.assertTrue(any('invalid video' in msg for msg in validate(data, assets, module.OUT, False)))
 
     def test_auto_video_thumbnail_failure_is_not_misreported_as_optional_feed_failure(self):
         module = self.load()
