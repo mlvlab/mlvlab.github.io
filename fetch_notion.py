@@ -601,10 +601,18 @@ def main():
 
     # ---- Photos
     photos = []
+    photo_errors = []
     for i, r in enumerate(display_rows('photos'), 0):
         p = r['properties']; cap = prop(p, 'Caption'); key = f'photo:{i}'
-        path = save_image(key, 'photo', prop(p, 'Image File', default=[]) + [prop(p, 'Image URL', 'Image')], label=cap, no_images=no_img, source_id=r['id'])
+        sources = prop(p, 'Image File', default=[]) + [prop(p, 'Image URL', 'Image')]
+        try:
+            path = save_image(key, 'photo', sources, label=cap, no_images=no_img, source_id=r['id'])
+        except RuntimeError as error:
+            photo_errors.append(str(error))
+            continue
         if path: A[key] = path; photos.append({'img': key, 'caption': cap})
+    if photo_errors:
+        raise RuntimeError('Gallery backup check failed:\n' + '\n'.join(photo_errors))
 
     # ---- Videos
     videos = []

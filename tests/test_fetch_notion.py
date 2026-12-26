@@ -146,6 +146,16 @@ class ImageFallbackTests(unittest.TestCase):
             data, _ = self.run_main(module, {})
         self.assertEqual(data['generated'], '1970-01-01 00:00')
 
+    def test_missing_gallery_backups_are_reported_together_and_stop_the_build(self):
+        module = self.load()
+        photos = [self.row(name, Caption=name, Order=i, **{'Image URL': 'https://lh3.googleusercontent.com/sitesv/expired'})
+                  for i, name in enumerate(['Poster', 'Workshop'], 1)]
+        with self.assertRaises(RuntimeError) as failure:
+            self.run_main(module, {'photos': photos})
+        self.assertIn('Poster', str(failure.exception))
+        self.assertIn('Workshop', str(failure.exception))
+        self.assertFalse((self.root / 'build' / 'site_data.json').exists())
+
     def test_topic_description_preserves_native_links_and_bold_text(self):
         module = self.load()
         topic = self.row('topic', Topic='Vision', Order=1)
