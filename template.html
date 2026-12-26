@@ -200,7 +200,7 @@ section.block.collaborators{padding:14px 0 20px}
 .collab-track{animation:collab-scroll calc(var(--count) * var(--step)) linear infinite}
 .collab-row:nth-child(2) .collab-track{animation-direction:reverse;animation-delay:calc(-.15 * var(--step))}
 .collab-row:nth-child(n+2){--fade:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-@media screen and (prefers-reduced-motion:no-preference){
+@media screen{
   /* Fit six Korean logos and use their sizing for every row on phones. */
   .collab{container-type:inline-size;--compact-slot:calc(100cqw / 6.6)}
   .collab-row:nth-child(2) .collab-logo{width:var(--compact-slot)}
@@ -218,7 +218,7 @@ section.block.collaborators{padding:14px 0 20px}
 .collab-logo img{flex:none;max-width:none;height:auto}
 .collab.paused .collab-track,.collab.rv:not(.in) .collab-track,.collab-row:active .collab-track{animation-play-state:paused}
 @media (hover:hover){.collab-row:hover .collab-track{animation-play-state:paused}}
-@media (prefers-reduced-motion:reduce),print{
+@media print{
   #collab-toggle,.collab-set[aria-hidden]{display:none}
   .collab{max-width:1120px;padding:0 12px}
   .collab-row,.collab-track{display:contents;animation:none}
@@ -497,7 +497,9 @@ footer a{color:#fff}
 .note{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
+  /* The logo rows have their own pause/resume control. */
+  *:not(.collab-track),*::before,*::after{animation:none!important}
+  *,*::before,*::after{transition:none!important}
   .rv{opacity:1;transform:none}
   .person:hover,.fig:hover,.video:hover,.pgrid figure:hover{transform:none}
 }
