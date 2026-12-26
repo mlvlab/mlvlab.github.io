@@ -294,6 +294,7 @@ for layer in SNAP_LAYERS:
         SNAP_FILES.setdefault(key, path)
     for key, identity in layer.get('identities', {}).items():
         SNAP_IDENTITIES.setdefault(key, identity)
+PUBLISHED_IMAGES = set(SNAP_FILES.values())
 DYNAMIC_IMAGES = {'person', 'photo', 'fig', 'slide', 'pubthumb'}
 SNAP_LABEL_QUEUE = {}
 SNAP_MATCHES = {}
@@ -421,8 +422,9 @@ def save_image(key, kind, sources, label='', no_images=False, source_id=None, va
                 return path
             if Image is not None:
                 im = Image.open(io.BytesIO(data)); im.load()
-                if not src.startswith('http') and (im.format or '').lower() == ext and im.width <= width:
-                    # Repeated backup refreshes must not recompress existing WebP images.
+                # An exact copy of a published file can also come back from a Notion upload.
+                ready = not src.startswith('http') or f'img/{hashlib.sha256(data).hexdigest()}.{ext}' in PUBLISHED_IMAGES
+                if ready and (im.format or '').lower() == ext and im.width <= width:
                     encoded = data
                 elif publication and getattr(im, 'is_animated', False):
                     encoded = animated_webp(im, width, 82)
@@ -637,23 +639,26 @@ def main():
         if path: A[key] = path; highlights.append({'img': key, 'caption': cap, 'link': prop(p, 'Link')})
 
     # ---- Site content (key/value + page bodies)
-    SC = {}
+    SC, site_files = {}, {}
     for r in visible(query_all(ds['site_content'])):
         p = r['properties']; k = plain(p, 'Key'); v = plain(p, 'Value')   # plain text: Notion auto-links URLs/emails, which would break hrefs/iframes
         if v.startswith('(') or k in ('home_intro', 'contact_address_en', 'contact_address_ko', 'openings_en', 'openings_ko'):
             body = body_markdown(r['id'])
             if body: v = body
         SC[k] = v
+        site_files[k] = prop(p, 'Image File', default=[])
     for key, kind in [('hero', 'hero'), ('collab', 'collab')]:
-        src = SC.get({'hero': 'home_hero_image_url', 'collab': 'home_collaborators_image_url'}[key], '')
-        path = save_image(key, kind, [SC.get(key + '_file', ''), src], no_images=no_img)
+        k = {'hero': 'home_hero_image_url', 'collab': 'home_collaborators_image_url'}[key]
+        sources = site_files.get(k, []) + [SC.get(key + '_file', ''), SC.get(k, '')]
+        path = save_image(key, kind, sources, no_images=no_img)
         if path: A[key] = path
     for i, k in enumerate(['youtube_icon_url', 'facebook_icon_url', 'x_icon_url']):
-        path = save_image(f'social:{i}', 'social', [SC.get(k, '')], no_images=no_img)
+        path = save_image(f'social:{i}', 'social', site_files.get(k, []) + [SC.get(k, '')], no_images=no_img)
         if path: A[f'social:{i}'] = path
     # research_banner / logo / banner_people / banner_photos: optional Site Content rows "<key>_url" override the snapshot copy
     for key in ('research_banner', 'logo', 'banner_people', 'banner_photos'):
-        path = save_image(key, key, [SC.get(key + '_url', '')], no_images=no_img)
+        k = key + '_url'
+        path = save_image(key, key, site_files.get(k, []) + [SC.get(k, '')], no_images=no_img)
         if path: A[key] = path
     socials = [{'name': 'YouTube', 'url': SC.get('youtube_url', ''), 'icon': 'social:0'},
                {'name': 'Facebook', 'url': SC.get('facebook_url', ''), 'icon': 'social:1'},

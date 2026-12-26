@@ -649,6 +649,32 @@ class ImageFallbackTests(unittest.TestCase):
         self.assertEqual((self.root / 'site' / result).read_bytes(), original)
         self.assertEqual(result, f'img/{hashlib.sha256(original).hexdigest()}.webp')
 
+    def test_reuploaded_published_webp_preserves_bytes_after_caption_change(self):
+        module = self.load()
+        if module.Image is None:
+            self.skipTest('Pillow is required to verify image encoding')
+        buffer = io.BytesIO()
+        module.Image.new('RGB', (13, 8), (123, 57, 211)).save(buffer, format='WEBP', lossless=True)
+        original = buffer.getvalue()
+        rel = f'img/{hashlib.sha256(original).hexdigest()}.webp'
+        module = self.load({'photo:0': rel}, {'photo:0': 'Original caption'})
+        with patch.object(module, 'fetch_bytes', return_value=original) as download:
+            result = module.save_image('photo:2', 'photo', ['https://example.org/photo'], label='New caption')
+        download.assert_called_once_with('https://example.org/photo')
+        self.assertEqual(result, rel)
+        self.assertEqual((module.OUT / result).read_bytes(), original)
+
+    def test_site_content_image_file_precedes_url_and_is_not_embedded(self):
+        module = self.load()
+        url = 'https://example.org/signed-icon'
+        row = self.row('icon', Key='youtube_icon_url', Value='https://example.org/old')
+        row['properties']['Image File'] = {'type': 'files', 'files': [{'file': {'url': url}}]}
+        with patch.object(module, 'fetch_bytes', return_value=PNG) as download:
+            data, assets = self.run_main(module, {'site_content': [row]}, download=download)
+        download.assert_called_once_with(url)
+        self.assertIn('social:0', assets)
+        self.assertNotIn(url, json.dumps([data, assets]))
+
     def test_changed_image_at_same_logical_key_gets_a_new_url(self):
         module = self.load()
         if module.Image is None:
