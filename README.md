@@ -104,6 +104,8 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 | Kakao / KakaoBrain | 노란색 | `KakaoBrain`, `Kakao Brain`, `Kakao` |
 | DeepMind | 파란색 | `DeepMind` |
 
+Publications의 `Collaboration`에 `한화비전`, `한화 비전`, `Hanwha Vision` 중 하나를 입력하면 협업 기관 줄에 **Hanwha Vision**이 주황색으로 표시됩니다. News에서는 입력한 표기를 유지합니다.
+
 대소문자와 일반 하이픈/긴 대시 표기를 인식합니다. 기관 색은 **협업 기관 줄과 News 본문**에 적용하며 논문 제목이나 저자 이름의 색은 바꾸지 않습니다. URL·이메일 주소와 `Amazonian`처럼 기관명이 일부에 포함된 다른 단어에는 적용하지 않습니다. 목록에 없는 기관은 기본 색을 유지합니다. 기존 홈페이지의 기관별 색 조합을 따릅니다. Amazon은 선명한 주황색, Snapchat과 Google의 두 번째 `o`·Microsoft의 `ft`는 밝은 노란색으로 표시합니다. Wisconsin–Madison은 [공식 Badger Red](https://brand.wisc.edu/visual-identity/colors/)를 사용합니다. 추가 기관이나 색상 변경은 `template.html`의 `institutionMatches`, `collaborationName`과 색 스타일에서 관리합니다.
 
 이 기능을 포함한 코드가 배포된 뒤에는 Notion을 수정하고 기존과 같이 **Build site from Notion and deploy → Run workflow**를 실행하면 됩니다. 토큰이나 connection을 다시 설정할 필요는 없습니다.

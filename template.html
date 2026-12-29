@@ -338,6 +338,7 @@ table.list td a{color:var(--navy);font-weight:700}
 .news .collab-nec,.pub .collab-nec{color:#003399}
 .news .collab-naver,.pub .collab-naver{color:#03C75A}
 .news .collab-kakao,.pub .collab-kakao{color:#FEE500}
+.pub .collab-hanwha{color:#C65000}
 .news .collab-deepmind,.pub .collab-deepmind{color:#174EA6}
 .news .collab-facebook,.pub .collab-facebook{color:#3B6ECC}
 .toolbar{position:sticky;top:72px;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -1002,6 +1003,7 @@ const TYPES = ['Conference','Journal','Workshop','Preprint','Thesis','Book chapt
 function collaborationName(name, from=0, to=name.length){
   const lower = name.toLowerCase();
   const span = (text, color) => `<span class="collab-name collab-${color}">${esc(text)}</span>`;
+  if(name.startsWith('한화') || lower.startsWith('hanwha')) return span('Hanwha Vision', 'hanwha');
   if(lower.startsWith('google') || lower === 'microsoft'){
     const google = lower.startsWith('google'), brand = google ? 'google' : 'microsoft';
     const word = name.slice(0, google ? 6 : 9);
@@ -1027,12 +1029,14 @@ function collaborationName(name, from=0, to=name.length){
     : lower.startsWith('kakao') ? 'kakao' : lower;
   return span(name.slice(from,to), color);
 }
-function institutionMatches(text){
+function institutionMatches(text, {publication=false}={}){
   // Do not color names inside literal markup, web addresses or email addresses.
   const protectedRanges = [...text.matchAll(/<[^>]*>|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_@.-]+\.[a-z]{2,}(?:\/[^\s<>]*)?/giu)]
     .map(m=>[m.index,m.index+m[0].length]);
-  const institutions = /(^|[^\p{L}\p{N}_])((?:(?:University of|Univ\.? of)\s+)?Wisconsin[-–]Madison|UW[-–]Madison|(?:University|Univ\.?)\s+of\s+Florida|Google(?:\s+Cloud\s+AI)?|Microsoft|Amazon(?:\s+(?:AGI\s+team|Inc\.?))?|Meta|Facebook|UNIST|NUIST|KIST|KT|Korea\s+(?:University|Univ\.?)|TwelveLabs|Adobe(?:\s+Research)?|Seoul\s+National\s+(?:University|Univ\.?)|Snapchat|Snap\s+Inc\.?|NEC(?:\s+Lab\s+America)?|Naver(?:\s+AI\s+Lab)?|Kakao\s*Brain|Kakao|DeepMind)(?=$|[^\p{L}\p{N}_])/giu;
-  return [...text.matchAll(institutions)].map(m=>({name:m[2],start:m.index+m[1].length,end:m.index+m[0].length}))
+  const institutions = /(^|[^\p{L}\p{N}_])((?:(?:University of|Univ\.? of)\s+)?Wisconsin[-–]Madison|UW[-–]Madison|(?:University|Univ\.?)\s+of\s+Florida|Google(?:\s+Cloud\s+AI)?|Microsoft|Amazon(?:\s+(?:AGI\s+team|Inc\.?))?|Meta|Facebook|UNIST|NUIST|KIST|KT|Korea\s+(?:University|Univ\.?)|TwelveLabs|Adobe(?:\s+Research)?|Seoul\s+National\s+(?:University|Univ\.?)|Snapchat|Snap\s+Inc\.?|NEC(?:\s+Lab\s+America)?|Naver(?:\s+AI\s+Lab)?|Kakao\s*Brain|Kakao|DeepMind|(?<publicationOnly>한화\s*비전|Hanwha\s+Vision))(?=$|[^\p{L}\p{N}_])/giu;
+  return [...text.matchAll(institutions)]
+    .filter(m=>publication || !m.groups.publicationOnly)
+    .map(m=>({name:m[2],start:m.index+m[1].length,end:m.index+m[0].length}))
     .filter(m=>!protectedRanges.some(([start,end])=>m.start<end && m.end>start));
 }
 function institutionTextRange(text, offset, matches){
@@ -1047,7 +1051,7 @@ function institutionTextRange(text, offset, matches){
 }
 function collaborationText(value){
   const text=String(value || '');
-  return institutionTextRange(text,0,institutionMatches(text));
+  return institutionTextRange(text,0,institutionMatches(text,{publication:true}));
 }
 function newsInstitutionColors(html){
   // Only decorate text produced by our renderer; retain generated tags and hrefs.
