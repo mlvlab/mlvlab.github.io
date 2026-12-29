@@ -326,7 +326,9 @@ table.list td a{color:var(--navy);font-weight:700}
 .news .collab-meta,.pub .collab-meta{color:#3B6ECC}
 .news .collab-unist,.pub .collab-unist{color:#061B47}
 .news .collab-korea,.pub .collab-korea{color:#861B0D}
-.news .collab-twelvelabs,.pub .collab-twelvelabs{color:#555555}
+.news .collab-twelvelabs{color:#555555}
+.pub .collab-twelvelabs{color:#8561C8}
+.pub .collab-hyundai-mobis{color:#D80028}
 .news .collab-charcoal,.pub .collab-charcoal{color:#555555}
 .news .collab-adobe,.pub .collab-adobe{color:#C5221F}
 .news .collab-seoul,.pub .collab-seoul{color:#285396}
@@ -1023,6 +1025,7 @@ function collaborationName(name, from=0, to=name.length){
     : lower.startsWith('korea') ? 'korea'
     : lower.startsWith('seoul') ? 'seoul'
     : lower.startsWith('snap') ? 'snapchat'
+    : lower.startsWith('hyundai') ? 'hyundai-mobis'
     : lower.startsWith('adobe') ? 'adobe'
     : lower.startsWith('nec') ? 'nec'
     : lower.startsWith('naver') ? 'naver'
@@ -1033,7 +1036,7 @@ function institutionMatches(text, {publication=false}={}){
   // Do not color names inside literal markup, web addresses or email addresses.
   const protectedRanges = [...text.matchAll(/<[^>]*>|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_@.-]+\.[a-z]{2,}(?:\/[^\s<>]*)?/giu)]
     .map(m=>[m.index,m.index+m[0].length]);
-  const institutions = /(^|[^\p{L}\p{N}_])((?:(?:University of|Univ\.? of)\s+)?Wisconsin[-–]Madison|UW[-–]Madison|(?:University|Univ\.?)\s+of\s+Florida|Google(?:\s+Cloud\s+AI)?|Microsoft|Amazon(?:\s+(?:AGI\s+team|Inc\.?))?|Meta|Facebook|UNIST|NUIST|KIST|KT|Korea\s+(?:University|Univ\.?)|TwelveLabs|Adobe(?:\s+Research)?|Seoul\s+National\s+(?:University|Univ\.?)|Snapchat|Snap\s+Inc\.?|NEC(?:\s+Lab\s+America)?|Naver(?:\s+AI\s+Lab)?|Kakao\s*Brain|Kakao|DeepMind|(?<publicationOnly>한화\s*비전|Hanwha\s+Vision))(?=$|[^\p{L}\p{N}_])/giu;
+  const institutions = /(^|[^\p{L}\p{N}_])((?:(?:University of|Univ\.? of)\s+)?Wisconsin[-–]Madison|UW[-–]Madison|(?:University|Univ\.?)\s+of\s+Florida|Google(?:\s+Cloud\s+AI)?|Microsoft|Amazon(?:\s+(?:AGI\s+team|Inc\.?))?|Meta|Facebook|UNIST|NUIST|KIST|KT|Korea\s+(?:University|Univ\.?)|TwelveLabs|Adobe(?:\s+Research)?|Seoul\s+National\s+(?:University|Univ\.?)|Snapchat|Snap\s+Inc\.?|NEC(?:\s+Lab\s+America)?|Naver(?:\s+AI\s+Lab)?|Kakao\s*Brain|Kakao|DeepMind|(?<publicationOnly>한화\s*비전|Hanwha\s+Vision|Hyundai\s+Mobis))(?=$|[^\p{L}\p{N}_])/giu;
   return [...text.matchAll(institutions)]
     .filter(m=>publication || !m.groups.publicationOnly)
     .map(m=>({name:m[2],start:m.index+m[1].length,end:m.index+m[0].length}))

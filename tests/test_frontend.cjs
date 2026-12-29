@@ -760,6 +760,22 @@ test('Collaboration colors mixed institution names while preserving source text 
   assert.equal(line.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&'), collab);
 });
 
+test('Publications highlight TwelveLabs and Hyundai Mobis separately on the same line', () => {
+  const {context} = setup();
+  const collab = 'TwelveLabs, Hyundai Mobis';
+  context.paper = {...snapshot.pubs[0], collab};
+  const output = vm.runInContext('pubRow(paper)', context);
+  assert.ok(output.includes('Collaboration with <span class="collab-name collab-twelvelabs">TwelveLabs</span>, <span class="collab-name collab-hyundai-mobis">Hyundai Mobis</span>'));
+  assert.ok(template.includes('.pub .collab-twelvelabs{color:#8561C8}'));
+  assert.ok(template.includes('.pub .collab-hyundai-mobis{color:#D80028}'));
+  assert.equal(vm.runInContext("collaborationText('HYUNDAI MOBIS')", context),
+    '<span class="collab-name collab-hyundai-mobis">HYUNDAI MOBIS</span>');
+  assert.doesNotMatch(vm.runInContext("collaborationText('Hyundai Motor, Hyundai MobisX')", context), /collab-name/);
+  context.news = {md: collab};
+  assert.equal(vm.runInContext('newsText(news)', context),
+    '<span class="collab-name collab-twelvelabs">TwelveLabs</span>, Hyundai Mobis');
+});
+
 test('Publication collaborations display Hanwha Vision in English without rewriting other text', () => {
   const {context} = setup();
   for (const name of ['한화비전', '한화 비전', 'Hanwha Vision', 'HANWHA VISION']) {
@@ -889,7 +905,7 @@ test('Collaboration escapes HTML and applies colors only to collaboration text',
 
 test('Collaboration colors define every group and retain contrast outside the requested vivid accents', () => {
   const {context} = setup();
-  context.paper = {...snapshot.pubs[0], collab: 'Google Cloud AI Microsoft Amazon UW-Madison Meta UNIST Korea Univ. TwelveLabs Adobe Seoul National Univ. Snapchat KIST Univ. of Florida KT NUIST NEC Naver KakaoBrain DeepMind Facebook Hanwha Vision'};
+  context.paper = {...snapshot.pubs[0], collab: 'Google Cloud AI Microsoft Amazon UW-Madison Meta UNIST Korea Univ. TwelveLabs Hyundai Mobis Adobe Seoul National Univ. Snapchat KIST Univ. of Florida KT NUIST NEC Naver KakaoBrain DeepMind Facebook Hanwha Vision'};
   const output = vm.runInContext('pubRow(paper)', context);
   const line = output.match(/<div class="note">Collaboration with ([\s\S]*?)<\/div>/)[1];
   const names = [...line.matchAll(/<span class="(?:collab-name )?(collab-[a-z-]+)">[^<]+<\/span>/g)].map(match => match[1]);

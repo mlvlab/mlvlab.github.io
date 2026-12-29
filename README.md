@@ -93,7 +93,9 @@ Publications의 **`Collaboration`**과 **News 문장**에 아래 기관 이름�
 | Wisconsin–Madison | 빨간색 | `University of Wisconsin-Madison`, `Univ. of Wisconsin-Madison`, `Wisconsin-Madison`, `UW-Madison` |
 | Meta / Facebook / UNIST | 파란색 / 파란색 / 남색 | `Meta`, `Facebook`, `UNIST` |
 | Korea University | 짙은 빨간색 | `Korea Univ`, `Korea Univ.`, `Korea University` |
-| TwelveLabs / Adobe | 진한 회색 / 빨간색 | `TwelveLabs`, `Adobe`, `Adobe Research` |
+| TwelveLabs | 논문은 라벤더, News는 진한 회색 | `TwelveLabs` |
+| Hyundai Mobis | 논문에서만 빨간색 | `Hyundai Mobis` |
+| Adobe | 빨간색 | `Adobe`, `Adobe Research` |
 | Seoul National University | 파란색 | `Seoul National Univ`, `Seoul National Univ.`, `Seoul National University` |
 | Snapchat / Snap | 노란색 | `Snapchat`, `Snap Inc.`, `Snap Inc` |
 | KIST / NUIST | 주홍색 / 파란색 | `KIST`, `NUIST` |
