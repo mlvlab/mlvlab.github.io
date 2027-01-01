@@ -1,0 +1,515 @@
+{
+  "channel_id": "UCVrQb8tuebaf86q0N6Rmfpg",
+  "retained": {
+    "7MD1YtBRjWU": {
+      "title": "MLV 드론 만들기 from scratch!!",
+      "published": "2022-04-30T16:10:19Z"
+    }
+  },
+  "uploads": {
+    "krfbBGgg2hM": {
+      "title": "2026 MLV Lab Seminar - Co-Optimizing Harnesses and Model Weights for LLM Agents",
+      "published": "2026-12-31T08:31:19Z"
+    },
+    "QOpWYhMxAls": {
+      "title": "[한글설명] VideoEcho-R1 (NeurIPS 2026)",
+      "published": "2026-12-07T06:45:47Z"
+    },
+    "RiiRlYZdFC8": {
+      "title": "[NeurIPS2026] VideoEcho-R1",
+      "published": "2026-12-07T06:42:55Z"
+    },
+    "pBuFgoRRfJ4": {
+      "title": "[한글설명] DocPrune (CVPR 2026)",
+      "published": "2026-12-07T06:33:16Z"
+    },
+    "Elj-dkYi1uo": {
+      "title": "[ECCV 2026] VideoSearch-R1",
+      "published": "2026-10-19T09:36:36Z"
+    },
+    "gUAjwYGIIPI": {
+      "title": "[한글설명] VideoSearch-R1 (ECCV 2026)",
+      "published": "2026-10-19T09:36:33Z"
+    },
+    "Bx3hPMRO0Yo": {
+      "title": "2026 MLV Lab Seminar - Model Routing With Tool/Skill Use",
+      "published": "2026-09-29T12:13:41Z"
+    },
+    "SL0jkxHzeN8": {
+      "title": "대학원생 현실도피용 신상 장난감 2 (feat. Meta Ray-Ban Display)",
+      "published": "2026-09-17T07:03:48Z"
+    },
+    "eG7YxK2iEtk": {
+      "title": "[ECCV 2026] F4Splat",
+      "published": "2026-09-07T04:11:26Z"
+    },
+    "Cc51KOoXBto": {
+      "title": "2026 MLV Lab Seminar - Self-Distilled Reasoner",
+      "published": "2026-08-28T08:00:11Z"
+    },
+    "XoZmvURZe7k": {
+      "title": "[CVPR 2026] MoE-GRPO",
+      "published": "2026-08-25T07:59:15Z"
+    },
+    "907im4wVstI": {
+      "title": "[한글설명] MoE-GRPO (CVPR 2026)",
+      "published": "2026-08-25T07:59:13Z"
+    },
+    "bOm49MePzmc": {
+      "title": "2026 MLV Lab Seminar - Linear Attention for High-Resolution Visual Generation",
+      "published": "2026-08-15T08:00:14Z"
+    },
+    "4rSPfhrhkrY": {
+      "title": "대학원생 현실도피용 신상 장난감 (feat. Ray-Ban Meta)",
+      "published": "2026-07-03T06:51:40Z"
+    },
+    "dbPbEbEOKBI": {
+      "title": "[CVPR 2026] RegFormer",
+      "published": "2026-07-02T09:16:01Z"
+    },
+    "HAoQI_16ZyU": {
+      "title": "[MLVlog] MLV in KCC 2026",
+      "published": "2026-06-29T08:00:19Z"
+    },
+    "01MyhYl4qYk": {
+      "title": "2026 MLV Lab Seminar - Adaptive Reasoning Model",
+      "published": "2026-05-22T08:00:26Z"
+    },
+    "9ldPU-k1htU": {
+      "title": "[MLVlog] 화목한 MLV의 5월",
+      "published": "2026-05-20T05:13:26Z"
+    },
+    "G1Sb_k0NuRc": {
+      "title": "2026 MLV Lab Seminar - Video Agents",
+      "published": "2026-04-24T08:00:00Z"
+    },
+    "E9i53cSxqDQ": {
+      "title": "[ICLR 2026] Error as Signal",
+      "published": "2026-04-20T01:59:20Z"
+    },
+    "km_TxRLcZy0": {
+      "title": "[한글설명] Error as Signal (ICLR 2026)",
+      "published": "2026-04-20T01:49:58Z"
+    },
+    "KNEJswhIPB0": {
+      "title": "2026 MLV Lab Seminar - ATLAS",
+      "published": "2026-04-10T08:00:00Z"
+    },
+    "y2vuyZpQV9c": {
+      "title": "2026 MLV Lab Seminar - Diffusion Models (Prologue)",
+      "published": "2026-03-20T08:00:00Z"
+    },
+    "7pI2k2snjVY": {
+      "title": "[AAAI 2026] CoLLaMo",
+      "published": "2026-03-18T04:08:25Z"
+    },
+    "i3fwcCDvR9k": {
+      "title": "[한글설명] CoLLaMo (AAAI 2026)",
+      "published": "2026-03-18T04:08:22Z"
+    },
+    "lFyhQHB0hQc": {
+      "title": "[한글설명] RMCD (WACV 2026)",
+      "published": "2026-02-24T03:43:17Z"
+    },
+    "TqSr6Ve5zds": {
+      "title": "[WACV 2026] RMCD",
+      "published": "2026-02-24T03:31:46Z"
+    },
+    "Klv7OO9BwzY": {
+      "title": "[한글설명] TabFlash (AAAI 2026)",
+      "published": "2026-02-22T03:34:27Z"
+    },
+    "xGo6SIdv90g": {
+      "title": "[한글설명] TransMiter (AAAI 2026)",
+      "published": "2026-02-22T03:34:24Z"
+    },
+    "Jjnz1QP5Zpg": {
+      "title": "[AAAI 2026] TabFlash",
+      "published": "2026-02-22T03:34:22Z"
+    },
+    "UgPVNMNQYIc": {
+      "title": "[AAAI 2026 Oral] TransMiter",
+      "published": "2026-02-22T03:34:19Z"
+    },
+    "y7wK04OOuzY": {
+      "title": "2026 MLV Lab Seminar - Weight Space Generation",
+      "published": "2026-02-20T08:00:00Z"
+    },
+    "XndBHOGK_3c": {
+      "title": "2026 MLV Lab Seminar - GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+      "published": "2026-02-06T08:00:00Z"
+    },
+    "sdAN7pQNsMA": {
+      "title": "[AAAI 2026 Oral] Presentation of TransMiter in Singapore",
+      "published": "2026-01-31T03:41:01Z"
+    },
+    "JyeGCcPN_SU": {
+      "title": "[MLVlog] MLV in NeurIPS 2025",
+      "published": "2026-01-24T10:09:42Z"
+    },
+    "5ciE3j1q6Hw": {
+      "title": "[NeurIPS 2025] PRESTO: Preimage-Informed Instruction Optimization for Prompting Black-Box LLMs",
+      "published": "2026-01-05T02:38:02Z"
+    },
+    "QOSiXraxdPA": {
+      "title": "[한글설명] PRESTO (NeurIPS 2025)",
+      "published": "2026-01-05T02:38:01Z"
+    },
+    "UdoqgeswE24": {
+      "title": "[한글설명] DeepVideo-R1 (NeurIPS 2025)",
+      "published": "2026-01-02T06:09:13Z"
+    },
+    "KOZYJ6IOLuw": {
+      "title": "[한글설명] Representation Shift (ICCV 2025)",
+      "published": "2025-12-30T07:11:59Z"
+    },
+    "Y_ISWL6ZWPs": {
+      "title": "[CVPR 2025] EfficientViM: Efficient Vision Mamba with Hidden State Mixer based State Space Duality",
+      "published": "2025-12-01T04:48:50Z"
+    },
+    "5vlghAMxa6Q": {
+      "title": "[NeurIPS 2025] Blockwise Flow Matching",
+      "published": "2025-11-28T01:09:45Z"
+    },
+    "9f1HpBhirDE": {
+      "title": "[한글설명] Blockwise Flow Matching (NeurIPS 2025)",
+      "published": "2025-11-28T01:09:43Z"
+    },
+    "30BoRGL3z0w": {
+      "title": "[NeurIPS 2025] Visual Diversity and Region-aware Prompt Learning for Zero-shot HOI Detection",
+      "published": "2025-11-11T01:04:32Z"
+    },
+    "oy5xARXrIo4": {
+      "title": "[한글설명] Visual Diversity and Region-aware Prompt Learning for Zero-shot HOI Detection (NeurIPS 2025)",
+      "published": "2025-11-11T01:04:29Z"
+    },
+    "G7OOIHAvyPg": {
+      "title": "[ICCV 2025] BLiM",
+      "published": "2025-11-03T07:55:02Z"
+    },
+    "mVCso_KRxss": {
+      "title": "[한글설명] BLiM (ICCV 2025)",
+      "published": "2025-11-03T07:54:59Z"
+    },
+    "Yw22G55cvP0": {
+      "title": "[EMNLP 2025] Captioning for Text-Video Retrieval via Dual-Group Direct Preference Optimization",
+      "published": "2025-10-28T06:07:42Z"
+    },
+    "JLDqk8KOijU": {
+      "title": "[MLVlog] MLV in AAAI 2025",
+      "published": "2025-06-13T01:01:05Z"
+    },
+    "QiiKc6nRFcs": {
+      "title": "[ICLR 2025 Oral] Presentation of NF-BO in Singapore",
+      "published": "2025-05-20T10:26:00Z"
+    },
+    "QmObYeK1M_0": {
+      "title": "[ICLR 2025 Oral] Latent Bayesian Optimization via Autoregressive Normalizing Flows",
+      "published": "2025-05-20T09:27:47Z"
+    },
+    "G6FxNSZ92nY": {
+      "title": "연구보다 키보드 선택이 어려운 사람들...MLV의 키보드 소개",
+      "published": "2025-04-07T01:16:09Z"
+    },
+    "CdRbYhr2Zgg": {
+      "title": "코딩 잘하는 사람은 영타도 빠를까? 컴공 대학원생의 키보드 ASMR",
+      "published": "2025-04-01T12:18:25Z"
+    },
+    "FcEyQY5JxeA": {
+      "title": "[한글설명] Super-class guided Transformer for Zero-Shot Attribute Classification (AAAI 2025)",
+      "published": "2025-02-10T09:32:40Z"
+    },
+    "h-MJ8sPNgV0": {
+      "title": "[한글설명] VidChain (AAAI 2025)",
+      "published": "2025-02-10T09:27:44Z"
+    },
+    "0D95EaWIJ0s": {
+      "title": "[한글설명] Inversion-based Latent Bayesian Optimization (NeurIPS 2024)",
+      "published": "2025-02-05T02:23:25Z"
+    },
+    "0riqfkjieIs": {
+      "title": "[한글설명] LLaMo: Large Language Model-based Molecular Graph Assistant (NeurIPS 2024)",
+      "published": "2025-02-05T02:17:26Z"
+    },
+    "MaKy7hzhhQQ": {
+      "title": "[한글설명] Constant Acceleration Flow (NeurIPS 2024)",
+      "published": "2025-02-05T02:09:19Z"
+    },
+    "YuV-A6rpMSw": {
+      "title": "[AAAI 2025] Super-class guided Transformer for Zero-Shot Attribute Classification",
+      "published": "2025-01-20T01:43:57Z"
+    },
+    "qM-aRR2djGM": {
+      "title": "[AAAI 2025] VidChain: Chain-of-Tasks with Metric-based Direct Preference Optimization for DVC",
+      "published": "2025-01-20T01:43:55Z"
+    },
+    "wCfOC-OXbaI": {
+      "title": "[MLVlog] MLV in NeurIPS 2024",
+      "published": "2025-01-16T04:09:03Z"
+    },
+    "lRhJkl3FFiE": {
+      "title": "[NeurIPS 2024] LLaMo: Large Language Model-based Molecular Graph Assistant",
+      "published": "2024-12-06T03:40:14Z"
+    },
+    "tbwXdL13oKs": {
+      "title": "[NeurIPS 2024] Constant Acceleration Flow",
+      "published": "2024-11-21T00:59:54Z"
+    },
+    "I7qxl0VsaIQ": {
+      "title": "[NeurIPS 2024] Inversion-based Latent Bayesian Optimization",
+      "published": "2024-11-21T00:56:22Z"
+    },
+    "w5TcddSVh58": {
+      "title": "[ECCV 2024 Oral] Presentation of DAVI in Milan",
+      "published": "2024-10-16T10:02:30Z"
+    },
+    "MT6T4D_6h5w": {
+      "title": "[ECCV 2024 Oral] Diffusion Prior-Based Amortized Variational Inference for Noisy Inverse Problems",
+      "published": "2024-09-21T00:26:42Z"
+    },
+    "mMlGAeLL7Pk": {
+      "title": "Stochastic Conditional Diffusion Models for Robust Semantic Image Synthesis (ICML, 2024)",
+      "published": "2024-07-09T02:01:53Z"
+    },
+    "vadkd-ytChA": {
+      "title": "Retrieval-Augmented Open-Vocabulary Object Detection (CVPR 2024)",
+      "published": "2024-07-06T13:31:15Z"
+    },
+    "mUQAxam-wMU": {
+      "title": "대학원생을 위한 유용한 맥 프로그램 추천",
+      "published": "2024-07-01T06:09:53Z"
+    },
+    "EgJDQI0upqk": {
+      "title": "Prompt Learning via Meta-Regularization (CVPR 2024)",
+      "published": "2024-06-03T12:18:41Z"
+    },
+    "Yjz-FAwGPL8": {
+      "title": "Groupwise Query Specialization and Quality-Aware Multi-Assignment for Transformer-based VRD(CVPR'24)",
+      "published": "2024-06-03T01:59:06Z"
+    },
+    "gM7vBdDjWpA": {
+      "title": "vid-TLDR: Training Free Token merging for Light-weight Video Transformer (CVPR 2024)",
+      "published": "2024-05-31T07:41:24Z"
+    },
+    "DQVoe4VHYZg": {
+      "title": "Multi-criteria Token Fusion with One-step-ahead Attention for Efficient Vision (CVPR 2024)",
+      "published": "2024-05-29T08:24:39Z"
+    },
+    "83SKbkSUc8M": {
+      "title": "[MLVlog] MLV의 봄 소풍",
+      "published": "2024-05-09T08:18:47Z"
+    },
+    "5SO6FN420N8": {
+      "title": "[MLVlog] MLV의 겨울방학",
+      "published": "2024-02-16T08:28:49Z"
+    },
+    "h0ZLEFaxWi8": {
+      "title": "Advancing Bayesian Optimization via Learning Smooth Latent Spaces (NeurIPS 2023)",
+      "published": "2023-12-04T03:35:53Z"
+    },
+    "JDoU_TqtmGo": {
+      "title": "NuTrea: Neural Tree Search for Context-guided Multi-hop KGQA (NeurIPS 2023)",
+      "published": "2023-12-04T02:00:07Z"
+    },
+    "lcu09V7E-oQ": {
+      "title": "[한글설명] LLMs are Temporal and Causal Reasoners for VQA (EMNLP 2023)",
+      "published": "2023-11-24T02:00:16Z"
+    },
+    "XqEfwh8eQFU": {
+      "title": "Unconstrained Pose Prior-Free Neural Radiance Field (NeurIPS 2023)",
+      "published": "2023-11-20T01:00:10Z"
+    },
+    "vYYqANDSlgQ": {
+      "title": "2022 MLV Lab Seminar - Vector-Quantized Diffusion Models",
+      "published": "2023-11-15T02:15:02Z"
+    },
+    "hHhFx9hSYek": {
+      "title": "2022 MLV Lab Seminar - Neural Radiance Fields",
+      "published": "2023-11-15T02:00:15Z"
+    },
+    "AoEW9KCgU_o": {
+      "title": "2022 MLV Lab Seminar - Convolutional Transformer",
+      "published": "2023-11-15T01:45:00Z"
+    },
+    "Fm8eWiAYviA": {
+      "title": "2022 MLV Lab Seminar - Generative Model is All You Need!",
+      "published": "2023-11-15T01:30:04Z"
+    },
+    "iRiAIQW_O9Y": {
+      "title": "2022 MLV Lab Seminar - Video & Multi-modal Understanding",
+      "published": "2023-11-15T01:15:04Z"
+    },
+    "rPrutJc_70M": {
+      "title": "2022 MLV Lab Seminar - Human Object Interaction Detection",
+      "published": "2023-11-15T01:00:21Z"
+    },
+    "nUXWDWmj0CA": {
+      "title": "2022 MLV Lab Seminar - Augmented Neural ODEs",
+      "published": "2023-11-15T00:30:19Z"
+    },
+    "gFTv0dO3xRU": {
+      "title": "2022 MLV Lab Seminar - Data Augmentation on Point Clouds",
+      "published": "2023-11-15T00:15:03Z"
+    },
+    "ezDpDoXX-1o": {
+      "title": "2022 MLV Lab Seminar - Introduction to GNNs",
+      "published": "2023-11-15T00:00:15Z"
+    },
+    "JeZtxm1OZg0": {
+      "title": "Large Language Models are Temporal and Causal Reasoners for Video Question Answering (EMNLP 2023)",
+      "published": "2023-11-14T04:18:04Z"
+    },
+    "NJxcicfeGU8": {
+      "title": "[MLVlog] MLV in ICCV 2023",
+      "published": "2023-10-16T08:39:03Z"
+    },
+    "AisMHQBoV0s": {
+      "title": "[한글설명] Open-vocabulary Video Question Answering (ICCV 2023)",
+      "published": "2023-10-02T01:00:07Z"
+    },
+    "k3JOUCVnw00": {
+      "title": "Read-only Prompt Optimization for Vision-Language Few-shot Learning (ICCV 2023)",
+      "published": "2023-09-26T00:00:20Z"
+    },
+    "IQAXAwDsZcQ": {
+      "title": "Open-Vocabulary Video Question Answering (ICCV 2023)",
+      "published": "2023-09-25T01:32:58Z"
+    },
+    "JM0Nk3OKb6s": {
+      "title": "MLV 에서 무슨 논문 읽고 있어요?",
+      "published": "2023-08-29T07:12:45Z"
+    },
+    "hgQy5Zx6D5Y": {
+      "title": "[한글설명] MELTR (Meta Loss Transformer) (CVPR 2023)",
+      "published": "2023-08-07T01:00:25Z"
+    },
+    "-C6d83rXm1I": {
+      "title": "[한글설명] SPoTr (Self-Positioning point-based Transformer) (CVPR 2023)",
+      "published": "2023-07-31T01:00:00Z"
+    },
+    "41aKjC-juno": {
+      "title": "[한글설명] CPC (Cross-Path Consistency) (CVPR 2022)",
+      "published": "2023-07-24T02:00:01Z"
+    },
+    "uXeY1CqM-xs": {
+      "title": "[한글설명] SageMix (NeurIPS 2022)",
+      "published": "2023-07-13T01:00:19Z"
+    },
+    "hCBf8Q0o3HU": {
+      "title": "[한글설명] QAT (AAAI 2023)",
+      "published": "2023-07-06T02:00:13Z"
+    },
+    "nDIKwYRf-NE": {
+      "title": "MELTR: Meta Loss Transformer for Learning to Fine-Tune Video Foundation Models (CVPR 2023)",
+      "published": "2023-07-03T09:01:48Z"
+    },
+    "Um8LUvw5PTA": {
+      "title": "[한글설명] VT-TWINS (CVPR 2022)",
+      "published": "2023-07-03T08:44:11Z"
+    },
+    "OtdhYn2Iq90": {
+      "title": "[한글설명] TokenMixup (NeurIPS 2022)",
+      "published": "2023-06-15T04:58:14Z"
+    },
+    "5Q6P3LC-qI4": {
+      "title": "Self-positioning Point-based Transformer for Point Cloud Understanding (CVPR 2023)",
+      "published": "2023-06-01T16:52:09Z"
+    },
+    "6dDwsWrNnIQ": {
+      "title": "[MLVlog] 스승의 날 in MLV",
+      "published": "2023-05-22T11:55:21Z"
+    },
+    "jVv5S_igy0g": {
+      "title": "[한글설명] Deformable GCN (AAAI 2022)",
+      "published": "2023-05-10T14:37:39Z"
+    },
+    "NaDEdiqC7HM": {
+      "title": "Invertible Monotone Operators for Normalizing Flows (NeurIPS 2022)",
+      "published": "2022-12-16T04:57:45Z"
+    },
+    "bLq2iuB4wZ4": {
+      "title": "SageMix: Saliency-Guided Mixup for Point Clouds (NeurIPS 2022)",
+      "published": "2022-12-13T04:00:26Z"
+    },
+    "SZOsOSaX6Xc": {
+      "title": "TokenMixup: Efficient Attention-guided Token-level Data Augmentation for Transformers (NeurIPS 2022)",
+      "published": "2022-12-13T03:52:12Z"
+    },
+    "mV3B8_3PjqA": {
+      "title": "2022 인공지능그랜드 챌린지 Rony2 팀 전략",
+      "published": "2022-12-12T07:19:07Z"
+    },
+    "CWOCwtIhEl8": {
+      "title": "[MLVlog] MLV in CVPR 2022",
+      "published": "2022-08-25T07:51:00Z"
+    },
+    "SWNgcI5eVxI": {
+      "title": "Video-Text representation learning via differentiable weak temporal alignment (CVPR 2022)",
+      "published": "2022-07-14T04:28:12Z"
+    },
+    "uuaOJZxVdRM": {
+      "title": "Consistency learning via decoding path augmentation for transformers in HOI detection (CVPR 2022)",
+      "published": "2022-07-12T06:47:29Z"
+    },
+    "DFX8GtkX5NE": {
+      "title": "[MLV Drone] 드론 테스트비행 in 대전",
+      "published": "2022-06-15T05:11:35Z"
+    },
+    "tDzEWD3lPlI": {
+      "title": "2022 MLV Lab Seminar - Normalizing Flow",
+      "published": "2022-05-02T07:10:58Z"
+    },
+    "PnaYA00e-xI": {
+      "title": "2022 MLV Lab Seminar - Zero-shot Object Detection",
+      "published": "2022-05-02T06:55:20Z"
+    },
+    "gMnXN9Wjm2s": {
+      "title": "Point WOLF: Point Cloud Augmentation with Weighted Local Transformations (ICCV'21)",
+      "published": "2022-03-28T07:03:08Z"
+    },
+    "-MaYW2ZdnFc": {
+      "title": "Deformable GCN (AAAI'21)",
+      "published": "2022-03-11T09:30:40Z"
+    },
+    "nX0_3fZuNSs": {
+      "title": "2021 AI Grand Challenge MLV lab 발표 영상",
+      "published": "2022-02-08T14:38:44Z"
+    },
+    "xZhc998JIOs": {
+      "title": "Neo-GNNs: Neighborhood Overlap-aware Graph Neural Networks for Link Prediction (NeurIPS 2021)",
+      "published": "2022-02-08T13:44:46Z"
+    },
+    "o1vuICy1o6g": {
+      "title": "기계학습 및 비전 연구실 (Machine Learning and Vision Lab)",
+      "published": "2021-12-14T13:27:05Z"
+    },
+    "KhpgFeBuhMk": {
+      "title": "MH-AUG: Metropolis-Hastings Data Augmentation for Graph Neural Networks (NeurIPS 2021)",
+      "published": "2021-12-14T07:10:32Z"
+    },
+    "gDEYQrG5QuM": {
+      "title": "MLV Drone",
+      "published": "2021-12-01T02:15:59Z"
+    },
+    "V2VQvJEsxds": {
+      "title": "Tracking, Pose Estimation and Video-image Matching in Drone video",
+      "published": "2021-12-01T01:55:41Z"
+    },
+    "vksNysLffhA": {
+      "title": "SELAR: Self-supervised Auxiliary Learning with Meta-paths for Heterogeneous Graphs (NeurIPS 2020)",
+      "published": "2021-11-25T11:13:51Z"
+    }
+  },
+  "external": {
+    "-ddlpMOvfIc": {
+      "title": "[사이다] ① AI 간에 지식 이전 기술 개발 / YTN 사이언스",
+      "published": "2026-01-29T08:04:32Z",
+      "channel_id": "UCUkuuoNkyVBFWojFW-SPmTw"
+    },
+    "DHITTEfH1qs": {
+      "title": "[AAAI 2023 Review Seminar] Relation-Aware Graph-Language Transformer for Question Answering / 박진영",
+      "published": "2023-05-15T02:18:10Z",
+      "channel_id": "UCGrDqGtuzUBKY5zjqHbq84A"
+    }
+  }
+}

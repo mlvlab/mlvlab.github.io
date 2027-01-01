@@ -1350,7 +1350,7 @@ function openLightbox(items, i){
 function tvPage(){
   return banner('hero','MLV TV',`${D.videos.length} talks, demos and vlogs`) + `<div class="wrap" style="padding-top:32px">
     <div class="socials">${D.socials.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener"><img src="${img(s.icon)}" alt="">${esc(s.name)}</a>`).join('')}</div>
-    <div class="videos">${D.videos.map((v,i)=>`<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener" data-v="${i}"><div class="th"><img src="${img(v.thumb)}" alt="" loading="lazy"><span class="play">${ICON.play}</span></div><div class="t">${esc(v.title)}${v.auto?`<span class="pill" style="margin-left:6px;vertical-align:2px">NEW</span>`:''}</div>${v.date?`<div class="vd">${esc(v.date)}</div>`:''}</a>`).join('')}</div>
+    <div class="videos">${D.videos.map((v,i)=>`<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener" data-v="${i}"><div class="th"><img src="${img(v.thumb)}" alt="" loading="lazy"><span class="play">${ICON.play}</span></div><div class="t">${esc(v.title)}${v.new?`<span class="pill" style="margin-left:6px;vertical-align:2px">NEW</span>`:''}</div>${v.date?`<div class="vd">${esc(v.date)}</div>`:''}</a>`).join('')}</div>
     <div style="height:32px"></div>
   </div>`;
 }

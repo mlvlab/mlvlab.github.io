@@ -8,7 +8,7 @@ from uuid import UUID
 from fetch_notion import CFG, DB_TITLES, TOKEN, api, query_all
 
 ORDERED_DATABASES = {title: key for key, title in DB_TITLES.items()
-                     if key not in ('site_content', 'teaching')}
+                     if key not in ('site_content', 'teaching', 'videos')}
 
 
 def read_mapping(path):
@@ -22,7 +22,7 @@ def read_mapping(path):
             old = Decimal(entry['Old']) if entry['Old'] else None
             table[page] = (old, int(entry['New']))
     if mapping.keys() != ORDERED_DATABASES.keys():
-        raise ValueError('Expected all eight ordered databases')
+        raise ValueError('Expected all seven ordered databases')
     for name, table in mapping.items():
         if sorted(new for old, new in table.values()) != list(range(1, len(table) + 1)):
             raise ValueError(f'{name}: expected unique, consecutive positive integers')

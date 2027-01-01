@@ -295,7 +295,7 @@ class ImageFallbackTests(unittest.TestCase):
                self.row('third', Order=3.5, Year=2026)]
         new = [self.row('first', Order=3, Year=2026), self.row('second', Order=1, Year=2025),
                self.row('third', Order=2, Year=2026)]
-        for table in ('topics', 'photos', 'videos', 'highlights', 'figures'):
+        for table in ('topics', 'photos', 'highlights', 'figures'):
             with self.subTest(table=table):
                 before = module.ordered_rows(old, table, False)
                 after = module.ordered_rows(new, table, True)
@@ -629,12 +629,31 @@ class ImageFallbackTests(unittest.TestCase):
         preview.write_bytes(content[:len(content)//2])
         self.assertTrue(any('invalid video' in msg for msg in validate(data, assets, module.OUT, False)))
 
+    def test_video_rows_never_get_order_numbers_and_only_need_one_thumbnail_per_id(self):
+        module = self.load()
+        module.CFG['youtube_channel_id'] = 'UCVrQb8tuebaf86q0N6Rmfpg'
+        rows = [
+            self.row('old', **{'YouTube ID': 'krfbBGgg2hM', 'Order': None, 'Title': 'Old title'}),
+            self.row('external', **{'YouTube URL': 'https://youtu.be/-ddlpMOvfIc', 'Title': 'YTN', 'Order': 99}),
+            self.row('duplicate', **{'YouTube URL': 'https://www.youtube.com/watch?v=-ddlpMOvfIc'}),
+            self.row('hidden', **{'YouTube ID': 'DHITTEfH1qs', 'Show on Site': False}),
+            self.row('blank'),
+        ]
+        with patch('mlv_tv.public_uploads', return_value={'krfbBGgg2hM': 'Live title'}), \
+                patch.dict('os.environ', NOTION_INTEGER_ORDER='true'), patch.object(module, 'api') as api, \
+                redirect_stderr(io.StringIO()):
+            data, assets = self.run_main(module, {'videos': rows}, download=lambda url: PNG)
+        api.assert_not_called()
+        self.assertEqual([v['id'] for v in data['videos']], ['krfbBGgg2hM', '-ddlpMOvfIc', '7MD1YtBRjWU'])
+        self.assertEqual([v['title'] for v in data['videos'][:2]], ['Live title', 'YTN'])
+        self.assertEqual(set(assets), {v['thumb'] for v in data['videos']})
+        self.assertEqual(module.IMAGE_METADATA['identities'], {'yt:-ddlpMOvfIc': 'external'})
+
     def test_auto_video_thumbnail_failure_is_not_misreported_as_optional_feed_failure(self):
         module = self.load()
-        module.CFG['youtube_channel_id'] = 'channel'
-        with patch.object(module, 'youtube_feed', return_value=[
-                {'id': 'abc123def45', 'title': 'New video', 'published': '2026-10-13'}]), \
-                redirect_stderr(io.StringIO()), self.assertRaises(RuntimeError):
+        module.CFG['youtube_channel_id'] = 'UCVrQb8tuebaf86q0N6Rmfpg'
+        with patch('mlv_tv.public_uploads', return_value={'krfbBGgg2hM': 'New video'}), \
+                redirect_stderr(io.StringIO()), self.assertRaisesRegex(RuntimeError, 'Image unavailable for yt:krfbBGgg2hM'):
             self.run_main(module, {})
 
     def test_local_webp_backup_is_copied_without_repeated_lossy_encoding(self):

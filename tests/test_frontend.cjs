@@ -634,6 +634,19 @@ test('a populated carousel still advances and wraps its caption', () => {
   assert.equal(nodes.ccap.textContent, 'First slide');
 });
 
+test('MLV TV keeps mixed publication order and only marks recent videos NEW', () => {
+  const {context} = setup();
+  const videos = [
+    {title:'New lab upload', date:'2026-12-03', auto:true, new:true},
+    {title:'Guest talk', date:'2026-12-02', auto:false},
+    {title:'Old lab upload', date:'2021-01-01', auto:true},
+  ];
+  const html = vm.runInContext('D.videos = ' + JSON.stringify(videos) + '; tvPage()', context);
+  assert.match(html, /New lab upload.*>NEW<.*2026-12-03.*Guest talk.*2026-12-02.*Old lab upload.*2021-01-01/s);
+  assert.equal((html.match(/>NEW</g) || []).length, 1);
+  assert.equal((html.match(/loading="lazy"/g) || []).length, 3);
+});
+
 test('zero NEW count hides all badges', () => {
   const {context} = setup({site: {home_new_count: 0}});
   assert.doesNotMatch(vm.runInContext('D.news.map(newsRow).join("")', context), />NEW</);

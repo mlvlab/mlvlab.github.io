@@ -125,8 +125,20 @@ Publications의 `Collaboration`에 `한화비전`, `한화 비전`, `Hanwha Visi
 | Teaching | `Semester`, `Year`, `Term`, `Course`, `Code`, `Note`, `Institution`. 연도 내림차순, 같은 해는 Fall 먼저, 다음 Course 이름순 |
 | Photos | `Caption`, `Image File` |
 | Highlights | `Caption`, `Image File`. 모든 행을 숨기면 홈에서 이 영역만 생략. `Link` 열은 현재 슬라이드에서 사용하지 않음 |
-| MLV TV | `Title`, `YouTube ID`, `YouTube URL`. 표준 watch/youtu.be URL을 쓰거나 11자리 ID를 입력 |
+| MLV TV | **외부 채널 영상만** 등록합니다. `YouTube URL` 또는 `YouTube ID`를 입력하고 `Show on Site`를 켭니다. |
 | Site Content | `Key`, `Value`, 일부 행의 페이지 본문. 아래 표 참고 |
+
+### MLV TV 영상 등록
+
+[MLV TV](https://www.youtube.com/@mlvtv)의 공개 영상은 홈페이지가 6시간마다 채널의 전체 업로드 목록에서 자동 수집합니다. 연구실 채널에 올린 영상은 Notion에 다시 등록할 필요가 없습니다.
+
+1. 홈페이지에도 소개할 **외부 채널 영상**만 MLV TV DB에 한 행씩 추가합니다.
+2. `YouTube URL`에 영상 링크를 붙여 넣거나 `YouTube ID`에 11자리 ID를 입력합니다. 일반 링크, youtu.be, Shorts, live, embed 링크를 지원합니다.
+3. `Show on Site`를 켭니다. `Title`을 입력하면 홈페이지에서 그 제목을 사용하고, 비우면 YouTube 제목을 사용합니다. 나중에 해당 영상을 내리려면 `Show on Site`를 끕니다.
+
+두 출처의 영상은 YouTube 실제 게시 시각(UTC) 기준으로 최신순으로 섞여 표시됩니다. 동일한 영상은 한 번만 나오며, 게시 후 7일 동안 `NEW`가 붙습니다. `Order`나 게시 날짜를 입력할 필요가 없습니다. 일부 공개 영상 중 기존에 게시한 ‘MLV 드론 만들기 from scratch!!’ 1편만 예외로 유지합니다.
+
+빌더는 전체 재생목록에서 제목과 공개 여부를 확인하고 새 ID의 게시 시각은 최근 피드와 영상 페이지에서 가져옵니다. 전체 목록을 읽을 수 없으면 마지막으로 저장한 목록과 최근 피드를 사용합니다. 최초 실행 시에는 `mlv_tv_catalog.json`의 검증된 메타데이터를 사용합니다. 외부 영상은 캐시에 있어도 Notion에 공개 행이 있어야 표시됩니다.
 
 ### Order 입력과 자동 배정
 
@@ -138,11 +150,11 @@ Publications의 `Collaboration`에 `한화비전`, `한화 비전`, `Hanwha Visi
 |---|---|---|
 | Publications | 기존 Order가 가장 큰 논문부터 1, 2, 3, … | 전체 논문의 새 Order 내림차순 |
 | News | 기존 공개 목록의 첫 소식에 가장 큰 정수를 주고 아래로 갈수록 1씩 감소. 숨김 행에는 공개 목록보다 작은 번호 배정 | 새 Order 내림차순 |
-| Photos, MLV TV, Home Highlights | 기존 Order가 가장 큰 행부터 1, 2, 3, … 부여하고 기존 빈 값은 마지막에 배정 | 새 Order 내림차순. MLV TV의 채널 자동 수집 영상은 수동 등록 영상 앞에 표시 |
+| Photos, Home Highlights | 기존 Order가 가장 큰 행부터 1, 2, 3, … 부여하고 기존 빈 값은 마지막에 배정 | 새 Order 내림차순 |
 
-다섯 DB의 설명에는 `홈페이지 정렬 = Order DESC`가 한 줄로 들어 있습니다. 빌드는 이 문구가 있는 테이블에 순번 자동 배정과 내림차순 정렬을 적용합니다. 개인 복제본의 기본 보기에서 Order 오름차순으로 확인한 뒤 운영 페이지의 같은 이름 테이블을 복제본 테이블로 교체합니다. 다음 빌드부터 교체한 테이블별로 적용되며 별도의 GitHub 변수 변경은 필요하지 않습니다.
+네 DB의 설명에는 `홈페이지 정렬 = Order DESC`가 한 줄로 들어 있습니다. 빌드는 이 문구가 있는 테이블에 순번 자동 배정과 내림차순 정렬을 적용합니다. 개인 복제본의 기본 보기에서 Order 오름차순으로 확인한 뒤 운영 페이지의 같은 이름 테이블을 복제본 테이블로 교체합니다. 다음 빌드부터 교체한 테이블별로 적용되며 별도의 GitHub 변수 변경은 필요하지 않습니다.
 
-전체 DB를 한꺼번에 이전하는 경우 GitHub Actions 변수 `NOTION_INTEGER_ORDER=migrating`으로 빌드를 일시 중지할 수 있습니다. 기본값과 `false`는 위 다섯 테이블의 설명을 확인합니다. `true`는 People, Research Topics, Research Figures까지 모두 정수 전환을 완료했을 때 사용하는 전체 적용 옵션입니다. 원본에서 기존 행의 번호만 변경할 때는 운영 페이지 ID에 맞는 변경표를 준비하고 `python migrate_order.py /path/to/order_changes.csv`로 확인한 뒤 같은 명령에 `--apply`를 붙입니다.
+전체 DB를 한꺼번에 이전하는 경우 GitHub Actions 변수 `NOTION_INTEGER_ORDER=migrating`으로 빌드를 일시 중지할 수 있습니다. 기본값과 `false`는 위 네 테이블의 설명을 확인합니다. `true`는 People, Research Topics, Research Figures까지 모두 정수 전환을 완료했을 때 사용하는 전체 적용 옵션입니다. 원본에서 기존 행의 번호만 변경할 때는 운영 페이지 ID에 맞는 변경표를 준비하고 `python migrate_order.py /path/to/order_changes.csv`로 확인한 뒤 같은 명령에 `--apply`를 붙입니다.
 
 People은 김현우 교수님이 1번이고, 이번 재배정에서는 2번부터 졸업생, 이어서 기존 순서대로 현 구성원에게 정수를 부여합니다. 현 구성원은 그룹 안에서 `Order` 오름차순입니다. 박사·석사 졸업생 표는 각각 `Graduated`의 연월 내림차순, 같은 연월은 `Order` 오름차순이며, 졸업 연월이 비어 있으면 마지막에 표시합니다.
 
@@ -177,7 +189,6 @@ People의 현재 멤버는 `Status = Current`를 사용합니다. `Group`은 기
 - **Supports & Collaborators** 로고를 추가하려면 `assets/collaborators/`에 PNG를 넣고 `template.html`의 `COLLABORATORS`에 파일명(확장자 제외), 대체 텍스트, 한 칸에서 차지할 너비(%)를 추가하세요. 기기의 동작 줄이기 설정과 관계없이 세 줄이 번갈아 반대 방향으로 움직입니다. 제목 옆 버튼으로 전체를 일시정지하거나 다시 재생할 수 있으며, 인쇄할 때만 모든 로고를 고정된 격자로 표시합니다.
 - 본문은 문단, 굵게, 링크, 기본 목록 위주로 작성합니다. 중첩 블록, 표, 토글, 본문 이미지, 콜아웃은 홈페이지로 자동 복제되지 않으며 제목·인용문의 Notion 디자인도 그대로 보존되지 않습니다.
 - Site Content의 이미지 행은 `Image File`에 첨부한 파일을 우선합니다. 파일이 없으면 기존 `Value`의 URL과 저장소 백업을 순서대로 확인합니다. 홈 배경과 협력사 로고는 계속 `assets/`의 파일을 표시합니다.
-- MLV TV는 채널 RSS의 최근 최대 15개 영상 중 DB에 없는 영상을 목록 위에 자동 추가합니다. 특정 자동 영상을 숨기려면 해당 URL/ID를 DB에 추가하고 `Show on Site`를 끕니다.
 
 ## Google Sites와 이미지 보존
 
@@ -250,6 +261,7 @@ open site/index.html
 |---|---|
 | `config.json` | `parent_page`(DB들이 있는 상위 페이지), 예비 데이터 소스 ID, 이미지 크기, 기본 YouTube 채널 |
 | `fetch_notion.py` | Notion 데이터·이미지 읽기, snapshot 대체 이미지 연결 |
+| `mlv_tv.py`, `mlv_tv_catalog.json` | MLV TV 채널 수집, 게시 시각 캐시, 기존 일부 공개 영상 1편 유지, 외부 영상과 통합 |
 | `publication_media.py` | 논문 썸네일의 WebP·MP4 변환과 영상 검증 |
 | `render.py` | 데이터와 template으로 사이트 생성, `--snapshot` 수동 복구 |
 | `template.html` | 화면 디자인·메뉴·표시 기능 |

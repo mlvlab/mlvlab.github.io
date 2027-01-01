@@ -19,6 +19,8 @@ An unavailable image with a configured source or backup stops a full build.
 import os, sys, json, re, io, hashlib, math, time, argparse, urllib.request, urllib.error
 from pathlib import Path
 
+from mlv_tv import collect_videos, video_id
+
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / 'config.json').read_text(encoding='utf-8'))
 TOKEN = os.environ.get('NOTION_TOKEN', '')
@@ -259,7 +261,7 @@ def assign_integer_orders(rows):
         row['properties']['Order']['number'] = number
 
 
-ORDER_DESC_TABLES = ('publications', 'news', 'photos', 'videos', 'highlights')
+ORDER_DESC_TABLES = ('publications', 'news', 'photos', 'highlights')
 ORDER_DESC_MARKER = '홈페이지 정렬 = Order DESC'
 
 
@@ -372,17 +374,6 @@ def record_image(key, label='', source_id=None, category=None):
         aliases = IMAGE_METADATA['aliases'].setdefault(category, {}).setdefault(_lab(label), [])
         if key not in aliases:
             aliases.append(key)
-
-def youtube_feed(channel_id):
-    """Latest uploads (max 15) of a YouTube channel via its public Atom feed → [{id, title, published}] newest first."""
-    import xml.etree.ElementTree as ET
-    ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
-    root = ET.fromstring(fetch_bytes(f'https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}'))
-    out = []
-    for e in root.findall('a:entry', ns):
-        vid = e.find('yt:videoId', ns); title = e.find('a:title', ns); pub = e.find('a:published', ns)
-        if vid is not None and vid.text: out.append({'id': vid.text.strip(), 'title': (title.text or '').strip() if title is not None else '', 'published': (pub.text or '')[:10] if pub is not None else ''})
-    return out
 
 def store_asset(encoded, ext):
     # The URL changes with the content, even when a Notion row number is reused.
@@ -616,21 +607,6 @@ def main():
     if photo_errors:
         raise RuntimeError('Gallery backup check failed:\n' + '\n'.join(photo_errors))
 
-    # ---- Videos
-    videos = []
-    video_id = lambda p: prop(p, 'YouTube ID') or re.sub(r'.*(?:v=|youtu\.be/)([\w-]{11}).*', r'\1', prop(p, 'YouTube URL'))
-    def yt_thumb(vid, source_id=None):
-        key = f'yt:{vid}'
-        path = save_image(key, 'yt', [f'https://i.ytimg.com/vi/{vid}/hq720.jpg', f'https://i.ytimg.com/vi/{vid}/maxresdefault.jpg', f'https://i.ytimg.com/vi/{vid}/mqdefault.jpg'], no_images=no_img, source_id=source_id)   # 1280px if available, else 320px
-        if path: A[key] = path
-        return key if path else ''
-    all_video_rows = query_all(ds['videos'])
-    shown_rows = visible(all_video_rows)
-    hidden_video_ids = {video_id(r['properties']) for r in all_video_rows if r not in shown_rows}   # rows with "Show on Site" unchecked also block the auto-sync
-    for r in display_rows('videos', all_video_rows):
-        p = r['properties']; vid = video_id(p)
-        videos.append({'id': vid, 'title': prop(p, 'Title'), 'url': prop(p, 'YouTube URL') or f'https://www.youtube.com/watch?v={vid}', 'thumb': yt_thumb(vid, source_id=r['id'])})
-
     # ---- Highlights
     highlights = []
     for i, r in enumerate(display_rows('highlights'), 0):
@@ -676,19 +652,30 @@ def main():
         'home_news_count': int(SC.get('home_news_count', '10') or 10),
         'home_new_count': int(SC.get('home_new_count', '5') or 5),   # how many newest News items get the NEW badge
     }
-    # ---- YouTube auto-sync: newest uploads of the lab channel (RSS, latest 15) that are not in Notion go to the top of MLV TV.
-    #      Turn off with a Site Content row youtube_auto_sync = false. Hide one video by adding its URL to the MLV TV DB with "Show on Site" unchecked.
+    # MLV TV uses the YouTube publication time. Never assign Order to video rows.
     channel = (SC.get('youtube_channel_id') or CFG.get('youtube_channel_id') or '').strip()
-    if channel and SC.get('youtube_auto_sync', 'true').strip().lower() != 'false':
-        try:
-            known = {v['id'] for v in videos} | hidden_video_ids
-            fresh = [f for f in youtube_feed(channel) if f['id'] not in known]
-        except Exception as e:
-            print(f'  ! youtube feed skipped: {str(e)[:120]}', file=sys.stderr)
-        else:
-            auto = [{'id': f['id'], 'title': f['title'], 'url': f'https://www.youtube.com/watch?v={f["id"]}', 'thumb': yt_thumb(f['id']), 'date': f['published'], 'auto': True} for f in fresh]
-            videos = auto + videos
-            print(f'youtube feed: {len(fresh)} new video(s) added automatically')
+    if SC.get('youtube_auto_sync', 'true').strip().lower() == 'false':
+        channel = ''
+    manual, sources, hidden = {}, {}, set()
+    for row in query_all(ds['videos']):
+        p = row['properties']
+        vid = video_id(plain(p, 'YouTube ID')) or video_id(plain(p, 'YouTube URL'))
+        if not vid:
+            print(f"  ! Skipping MLV TV row {row['id']} without a valid YouTube ID", file=sys.stderr)
+        elif prop(p, 'Show on Site', default=True) is False:
+            hidden.add(vid)
+        elif vid not in manual:
+            manual[vid] = plain(p, 'Title')
+            sources[vid] = row['id']
+    videos = collect_videos(channel, manual, hidden, fetch_bytes, BUILD / 'mlv-tv.json')
+    for video in videos:
+        vid = video['id']
+        key = f'yt:{vid}'
+        urls = [f'https://i.ytimg.com/vi/{vid}/{size}.jpg' for size in ('hq720', 'maxresdefault', 'mqdefault')]
+        path = save_image(key, 'yt', urls, no_images=no_img,
+                          source_id=None if video['auto'] else sources[vid])
+        if path: A[key] = path
+        video['thumb'] = key if path else ''
 
     data = {'site': site, 'people': people, 'pubs': pubs, 'topics': topics, 'news': news, 'teaching': teaching, 'photos': photos,
             'videos': videos, 'socials': socials, 'highlights': highlights,
