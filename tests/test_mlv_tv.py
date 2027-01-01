@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import Mock, patch
 
 import mlv_tv as tv
@@ -19,7 +19,11 @@ class MlvTVTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.cache = Path(directory.name) / 'metadata.json'
-        self.fetch = Mock(side_effect=AssertionError('unexpected network request'))
+        def empty_feed(url):
+            self.assertEqual(url, 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL)
+            return b'<feed/>'
+
+        self.fetch = Mock(side_effect=empty_feed)
 
     def test_id_and_link_forms(self):
         for value in ('DHITTEfH1qs', 'https://www.youtube.com/watch?list=abc&v=DHITTEfH1qs',
@@ -61,7 +65,7 @@ class MlvTVTests(unittest.TestCase):
             return (f'<meta name="title" content="Demo &amp; Talk"><meta itemprop="identifier" content="{vid}">'
                     f'<meta itemprop="datePublished" content="2026-12-28T{time}:00-08:00">'
                     f'{{"channelId":"{owner}"}}').encode()
-        with patch.object(tv, 'public_uploads', return_value=titles):
+        with patch.object(tv, 'public_uploads', return_value=titles), redirect_stdout(io.StringIO()):
             manual = {'abc123def45': '', ids[0]: 'Duplicate', 'unlisted001': 'Other lab upload'}
             videos = tv.collect_videos(CHANNEL, manual, {ids[1]}, fetch, self.cache)
             self.assertEqual([v['id'] for v in videos], [ids[0], 'abc123def45', *ids[2:], DRONE])
@@ -70,9 +74,27 @@ class MlvTVTests(unittest.TestCase):
             self.assertEqual(videos[1]['published'], '2026-12-28T11:30:00Z')
             self.assertEqual(videos[1]['date'], '2026-12-28')
         with patch.object(tv, 'public_uploads', side_effect=OSError()), \
-                patch.object(tv, 'recent_uploads', return_value={}), redirect_stderr(io.StringIO()):
+                patch.object(tv, 'recent_uploads', return_value={}), \
+                redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
             cached = tv.collect_videos(CHANNEL, {'abc123def45': ''}, {ids[1]}, self.fetch, self.cache)
         self.assertEqual(cached, videos)
+
+    def test_unchanged_playlist_picks_up_newer_feed_entries_and_respects_notion_visibility(self):
+        feed = {
+            'newvideo001': {'title': 'New upload', 'published': '2026-12-31T10:00:00Z'},
+            'krfbBGgg2hM': {'title': 'Duplicate', 'published': '2026-12-31T08:31:19Z'},
+            'oldvideo001': {'title': 'Old removal', 'published': '2025-12-31T10:00:00Z'},
+        }
+        with patch.object(tv, 'public_uploads', return_value={'krfbBGgg2hM': 'Latest in playlist'}), \
+                patch.object(tv, 'recent_uploads', return_value=feed):
+            visible = tv.collect_videos(CHANNEL, {}, set(), self.fetch, self.cache)
+            with redirect_stdout(io.StringIO()) as log:
+                hidden = tv.collect_videos(CHANNEL, {}, {'newvideo001'}, self.fetch, self.cache)
+            self.assertIn('1 channel video(s) hidden', log.getvalue())
+        self.assertEqual([v['id'] for v in visible], ['newvideo001', 'krfbBGgg2hM', DRONE])
+        self.assertEqual([v['id'] for v in hidden], ['krfbBGgg2hM', DRONE])
+        self.assertEqual(visible[1]['title'], 'Latest in playlist')
+        self.fetch.assert_not_called()
 
     def test_no_phantom_uploads_after_removal_or_when_automatic_sync_is_off(self):
         with patch.object(tv, 'public_uploads', return_value={'krfbBGgg2hM': 'Current'}) as listing:

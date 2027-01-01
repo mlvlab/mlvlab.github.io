@@ -107,13 +107,12 @@ def sync_uploads(channel, previous, fetch):
         print(f'  ! Using the last MLV TV catalog and recent feed: {exc}', file=sys.stderr)
         titles = None
 
-    # Playlist entries have titles but no precise dates. Only look up new IDs.
-    recent = {}
-    if titles is None or titles.keys() - previous.keys():
-        try:
-            recent = recent_uploads(channel, fetch)
-        except (OSError, ValueError, ET.ParseError) as exc:
-            print(f'  ! YouTube feed unavailable: {exc}', file=sys.stderr)
+    # YouTube can refresh the public feed before the uploads playlist.
+    try:
+        recent = recent_uploads(channel, fetch)
+    except (OSError, ValueError, ET.ParseError) as exc:
+        print(f'  ! YouTube feed unavailable: {exc}', file=sys.stderr)
+        recent = {}
     if titles is None:
         return {**previous, **recent}
 
@@ -127,6 +126,11 @@ def sync_uploads(channel, previous, fetch):
         uploads[vid] = {'title': title, 'published': info['published']}
     if not uploads:
         raise ValueError('No dated public uploads available')
+    # Only fill the gap at the front. Older removals must stay off the site.
+    newest = max(item['published'] for item in uploads.values())
+    for vid, info in recent.items():
+        if vid not in uploads and info['published'] > newest:
+            uploads[vid] = info
     return uploads
 
 
@@ -150,6 +154,9 @@ def collect_videos(channel, manual, hidden, fetch, cache_path):
         uploads = sync_uploads(channel, previous['uploads'] if previous['channel_id'] == channel else {}, fetch)
 
     combined = {**retained, **uploads}
+    suppressed = len(hidden.intersection(combined))
+    if suppressed:
+        print(f'::notice title=MLV TV::{suppressed} channel video(s) hidden by Notion Show on Site')
     for vid in manual:
         if vid in combined or vid in hidden:
             continue
